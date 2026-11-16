@@ -1,0 +1,26 @@
+{
+  "name": "github-actions",
+  "displayName": "GitHub Actions",
+  "version": "1.2.0",
+  "description": "Agent-agnostic package to write and review secure GitHub Actions workflows and composite actions: least-privilege permissions, SHA-pinned actions, hardened bash, injection-safe input handling, and a Python policy checker.",
+  "author": {
+    "name": "ravichandrapatel"
+  },
+  "license": "MIT",
+  "keywords": [
+    "github-actions",
+    "ci-cd",
+    "security",
+    "workflows",
+    "composite-actions",
+    "supply-chain",
+    "hooks",
+    "agent-agnostic",
+    "multi-agent"
+  ],
+  "category": "developer-tools",
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "commands": "./commands/",
+  "hooks": "./hooks/hooks.json"
+}
