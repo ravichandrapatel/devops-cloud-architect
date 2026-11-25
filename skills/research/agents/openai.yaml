@@ -1,0 +1,6 @@
+interface:
+  display_name: "Research"
+  short_description: "Research from high-trust sources"
+  default_prompt: "Use $research to investigate primary sources in the background and write a cited Markdown note."
+policy:
+  allow_implicit_invocation: true

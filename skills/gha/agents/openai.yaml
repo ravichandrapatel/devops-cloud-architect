@@ -1,0 +1,7 @@
+interface:
+  display_name: "GitHub Actions"
+  short_description: "Secure GHA workflows and composite actions"
+  brand_color: "#2088FF"
+  default_prompt: "Use $gha to author or harden this workflow, then run scripts/validate.sh until it exits 0."
+policy:
+  allow_implicit_invocation: true

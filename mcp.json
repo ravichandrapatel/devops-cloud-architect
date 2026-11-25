@@ -1,0 +1,37 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "terraform": {
+      "type": "stdio",
+      "command": "terraform-mcp-server",
+      "args": [
+        "stdio",
+        "--toolsets",
+        "registry"
+      ]
+    },
+    "aws-knowledge": {
+      "type": "streamable-http",
+      "url": "https://knowledge-mcp.global.api.aws"
+    },
+    "azure-docs": {
+      "type": "streamable-http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "gcp-docs": {
+      "type": "streamable-http",
+      "url": "https://developerknowledge.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "${env:GOOGLE_API_KEY}"
+      }
+    },
+    "kubernetes-docs": {
+      "type": "streamable-http",
+      "url": "https://gitmcp.io/kubernetes/website"
+    },
+    "red-hat-documentation": {
+      "type": "streamable-http",
+      "url": "https://docs-mcp.api.redhat.com/mcp"
+    }
+  }
+}

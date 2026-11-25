@@ -1,0 +1,6 @@
+interface:
+  display_name: "GitHub Audit & Actions Investigator"
+  short_description: "Read-only gh audit-log and lean Actions logs"
+  default_prompt: "Use $gh-audit for read-only gh audit-log and failed-run logs. Do not switch gh accounts. Do not write notes into this plugin. Not for YAML review or live prod triage."
+policy:
+  allow_implicit_invocation: true

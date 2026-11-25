@@ -1,26 +1,17 @@
 {
-  "name": "github-actions",
-  "displayName": "GitHub Actions",
-  "version": "1.2.0",
-  "description": "Agent-agnostic package to write and review secure GitHub Actions workflows and composite actions: least-privilege permissions, SHA-pinned actions, hardened bash, injection-safe input handling, and a Python policy checker.",
+  "name": "devops-cloud-architect",
+  "displayName": "DevOps Cloud Architect",
+  "description": "Adds domain skills, commands, and MCP integrations for DevOps and cloud architecture.",
+  "version": "0.1.0",
   "author": {
-    "name": "ravichandrapatel"
+    "name": "ravichandrapatel",
+    "url": "https://github.com/ravichandrapatel"
   },
   "license": "MIT",
-  "keywords": [
-    "github-actions",
-    "ci-cd",
-    "security",
-    "workflows",
-    "composite-actions",
-    "supply-chain",
-    "hooks",
-    "agent-agnostic",
-    "multi-agent"
-  ],
-  "category": "developer-tools",
+  "keywords": ["devops", "cloud", "architecture", "mcp", "skills"],
   "skills": "./skills/",
-  "agents": "./agents/",
   "commands": "./commands/",
-  "hooks": "./hooks/hooks.json"
+  "agents": "./agents/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
 }

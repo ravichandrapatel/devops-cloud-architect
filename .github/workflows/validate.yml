@@ -1,0 +1,33 @@
+name: Validate plugin
+
+permissions: &perms_read
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: validate-plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: *perms_read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install PyYAML
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u -m pip install --user pyyaml
+
+      - name: Run plugin validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh
+          ./scripts/validate.sh

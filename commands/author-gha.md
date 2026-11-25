@@ -1,12 +1,11 @@
 ---
 name: author-gha
-description: Write or review GitHub Actions YAML via the github-actions skill and rules-catalog; validate with check_gha.py.
+description: Author or remediate GitHub Actions YAML via the gha skill; validate until exit 0.
 ---
 
-# Author / review GitHub Actions
+# Author GHA
 
-1. Clarify: write, edit, or review-only.
-2. Load the **`github-actions` skill**.
-3. Apply **`skills/github-actions/rules-catalog.md`** only (no parallel checklist).
-4. Validate with `python3 hooks/check_gha.py` and the catalog’s linters; fix until clean.
-5. Review-only: table of path, rule ID, severity, fix — then remediate if asked.
+1. Load the **gha** skill (`skills/gha/SKILL.md`).
+2. Apply `skills/gha/rules-catalog.md` as the single source of truth for rules.
+3. Emit YAML from skill skeletons.
+4. Run `skills/gha/scripts/validate.sh` on the files — fix until exit 0.

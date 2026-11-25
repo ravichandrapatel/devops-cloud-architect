@@ -1,17 +1,10 @@
 {
   "version": 1,
   "hooks": {
-    "afterFileEdit": [
-      {
-        "command": "python3 hooks/check_gha.py",
-        "timeout": 20
-      }
-    ],
     "postToolUse": [
       {
-        "command": "python3 hooks/check_gha.py",
-        "matcher": "Write|StrReplace",
-        "timeout": 20
+        "command": "./hooks/scripts/check-gha-hook.sh",
+        "timeout": 5
       }
     ]
   }

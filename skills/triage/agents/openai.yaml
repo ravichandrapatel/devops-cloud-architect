@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incident Troubleshooting"
+  short_description: "Triage outages and infra failures"
+  default_prompt: "Use $triage to stabilize, isolate, and fix production incidents."
+policy:
+  allow_implicit_invocation: true

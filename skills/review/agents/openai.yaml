@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review, Audit & Retro"
+  short_description: "Diff review, repo audit, session retro"
+  default_prompt: "Use $review for risk-ordered review, audit, and retro closeout."
+policy:
+  allow_implicit_invocation: true

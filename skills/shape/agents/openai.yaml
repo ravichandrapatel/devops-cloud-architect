@@ -1,0 +1,6 @@
+interface:
+  display_name: "Shape & Slice"
+  short_description: "Shaping, grill, spec, vertical tickets"
+  default_prompt: "Use $shape for wayfinder-style mapping, grilling, to-spec, and vertical slices."
+policy:
+  allow_implicit_invocation: true
