@@ -1,0 +1,6 @@
+interface:
+  display_name: "SonarQube Quality Gate Troubleshooter"
+  short_description: "Read-only quality gates, issues, and scanner jobs"
+  default_prompt: "Use $sonar with the sonarqube MCP for failed quality gates and scanner CE tasks. GET-only. Do not print SONAR_TOKEN. Not infra and not live prod triage."
+policy:
+  allow_implicit_invocation: true

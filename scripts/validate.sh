@@ -37,25 +37,20 @@ PY
 }
 
 echo "Validating devops-cloud-architect..."
-for sh in scripts/*.sh hooks/scripts/*.sh skills/*/scripts/*.sh; do
+for sh in scripts/*.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh; do
   [[ -f "$sh" ]] || continue
   [[ -x "$sh" ]] || chmod +x "$sh"
 done
 for f in plugin.json .cursor-plugin/plugin.json .claude-plugin/plugin.json \
          .codex-plugin/plugin.json .mcp.json mcp.json hooks/hooks.json \
-         hooks/claude-hooks.json com.github.copilot/hooks/hooks.json; do
+         hooks/claude-hooks.json; do
   [[ -f "$f" ]] || { echo "FAIL: missing $f" >&2; fail=1; continue; }
   check_json "$f"
 done
 
-# Declared layout paths must resolve (empty string = host uses convention)
-path_exists plugin.json skills
-path_exists plugin.json commands
-path_exists plugin.json agents
-path_exists plugin.json mcpServers
+# Agent Plugins 1.0 root lists only extensions; skills/ and mcp.json are convention.
 path_exists plugin.json extensions com.openai hooks
 path_exists plugin.json extensions com.anthropic.claude-code hooks
-path_exists plugin.json extensions com.github.copilot hooks
 path_exists .cursor-plugin/plugin.json skills
 path_exists .cursor-plugin/plugin.json commands
 path_exists .cursor-plugin/plugin.json agents
@@ -76,8 +71,12 @@ path_exists .codex-plugin/plugin.json hooks
 while IFS= read -r -d '' junk; do
   echo "FAIL: junk in tree: $junk" >&2
   fail=1
-done < <(find . -type d -name __pycache__ -print0 2>/dev/null; \
-         find . \( -name '*.py[cod]' -o -name .DS_Store \) -print0 2>/dev/null)
+done < <(find . \( -path './.git' -o -path './.venv' -o -path './dist' \
+            -o -path './node_modules' -o -path './mcp-servers/*/.venv' \) -prune -o \
+            -type d -name __pycache__ -print0 2>/dev/null; \
+         find . \( -path './.git' -o -path './.venv' -o -path './dist' \
+            -o -path './node_modules' -o -path './mcp-servers/*/.venv' \) -prune -o \
+            \( -name '*.py[cod]' -o -name .DS_Store \) -print0 2>/dev/null)
 
 if ! python3 -c "import yaml" >/dev/null 2>&1; then
   echo "FAIL: PyYAML is required for YAML validation (pip install pyyaml)" >&2
@@ -130,6 +129,14 @@ PY
     fail=1
   fi
 done
+
+# Generated Copilot namespace (not committed): commands + researcher + hooks
+if python3 "$ROOT/scripts/package.py" --check; then
+  echo "OK: package.py --check (copilot layout)"
+else
+  echo "FAIL: package.py --check" >&2
+  fail=1
+fi
 
 # Command frontmatter + referenced plugin paths
 for cmd in commands/*.md; do
@@ -194,6 +201,21 @@ for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
     fail=1
   fi
 done
+
+# Read-only SonarQube MCP (official mcp SDK)
+SONAR_PY=python3
+if [[ -x mcp-servers/sonarqube/.venv/bin/python ]]; then
+  SONAR_PY=mcp-servers/sonarqube/.venv/bin/python
+fi
+if ! "$SONAR_PY" -c "import mcp" >/dev/null 2>&1; then
+  echo "FAIL: mcp SDK missing. Run mcp-servers/sonarqube/run.sh once (creates .venv) or: python3 -m venv mcp-servers/sonarqube/.venv && mcp-servers/sonarqube/.venv/bin/pip install -r mcp-servers/sonarqube/requirements.txt" >&2
+  fail=1
+elif "$SONAR_PY" -Bu mcp-servers/sonarqube/test_client.py; then
+  echo "OK: mcp-servers/sonarqube tests"
+else
+  echo "FAIL: mcp-servers/sonarqube tests" >&2
+  fail=1
+fi
 
 [[ -f LICENSE ]] && echo "OK: LICENSE" || { echo "FAIL: LICENSE" >&2; fail=1; }
 

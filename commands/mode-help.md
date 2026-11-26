@@ -38,6 +38,7 @@ this plugin.
 | `/grill` vs `/grilling` | Shape requirements first vs stress-test an existing plan |
 | `/debug` vs `/triage` | App/repro fix vs live incident stabilize-first |
 | `/gh-audit` vs `/review-gha` | Audit/run logs vs workflow YAML lint |
+| `/sonar` vs `/mcp` | Quality gate / scanner jobs vs wiring connectors |
 
 ## Default level
 

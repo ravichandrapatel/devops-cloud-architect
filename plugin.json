@@ -8,20 +8,14 @@
     "name": "ravichandrapatel",
     "url": "https://github.com/ravichandrapatel"
   },
+  "repository": "https://github.com/ravichandrapatel/devops-cloud-architect",
   "keywords": ["devops", "cloud", "architecture", "mcp", "skills"],
-  "skills": "./skills",
-  "commands": "./commands",
-  "agents": "./agents",
-  "mcpServers": "./.mcp.json",
   "extensions": {
     "com.openai": {
       "hooks": "./hooks/hooks.json"
     },
     "com.anthropic.claude-code": {
       "hooks": "./hooks/claude-hooks.json"
-    },
-    "com.github.copilot": {
-      "hooks": "./com.github.copilot/hooks/hooks.json"
     }
   }
 }

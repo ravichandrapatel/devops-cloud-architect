@@ -1,37 +1,46 @@
 # devops-cloud-architect
 
-Portable **Agent Plugins**-style package: root manifest + functional folders for
-skills, commands, agents, hooks, and MCP.
+Portable **Agent Plugins**-style package: one source tree, host layouts produced
+by `scripts/package.sh`. Do not keep a second Copilot copy of commands or agents.
 
 ## Layout
 
 ```text
 devops-cloud-architect/
+├── AGENTS.md                   # maintainer guidance for coding agents (not a plugin component)
 ├── plugin.json                 # Agent Plugins 1.0 (portable)
 ├── .cursor-plugin/plugin.json  # Cursor
 ├── .claude-plugin/plugin.json  # Claude Code / Cowork
 ├── .codex-plugin/plugin.json   # Codex compatibility
-├── com.github.copilot/         # Copilot hooks only (no copied commands)
 ├── docs/github-copilot-vscode.md
-├── .mcp.json                   # Third-party MCP / connectors (Cursor / Claude / Codex)
+├── .mcp.json                   # MCP / connectors (Cursor / Claude / Codex)
 ├── mcp.json                    # Same servers, Agent Plugins 1.0 (Copilot)
+├── mcp-servers/sonarqube/      # GET-only SonarQube analysis MCP (stdio)
 ├── LICENSE
 ├── skills/<name>/
 │   ├── SKILL.md
 │   ├── agents/openai.yaml      # ChatGPT / Codex UI metadata
 │   ├── scripts/
 │   └── references/
-├── commands/                   # slash commands (root)
+├── commands/                   # slash commands (source of truth)
 ├── agents/                     # host subagents (researcher.md)
 ├── hooks/
 │   ├── hooks.json              # Cursor / Codex postToolUse
 │   ├── claude-hooks.json       # Claude Code PostToolUse
 │   └── scripts/check-gha-hook.sh
-└── scripts/validate.sh
+└── scripts/
+    ├── validate.sh
+    ├── package.sh              # emit zip per host
+    └── package.py
 ```
 
+`com.github.copilot/` is **generated** (`package.sh --target copilot` or `--stage`):
+commands copied, `agents/researcher.md` → `researcher.agent.md`, hooks rewritten
+with `${PLUGIN_ROOT}`. Do not edit that directory.
+
 Functional folders stay at the **plugin root** (not nested under manifest dirs).
-No in-plugin MCP server — wire third-party connectors in `.mcp.json`.
+Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
+`mcp-servers/sonarqube` (quality gates / scanners, GET-only).
 
 ## MCP installation
 
@@ -45,6 +54,7 @@ No in-plugin MCP server — wire third-party connectors in `.mcp.json`.
 | `gcp-docs` | Official Google Developer Knowledge (incl. docs.cloud.google.com) | HTTPS — `GOOGLE_API_KEY` |
 | `kubernetes-docs` | kubernetes.io website docs (GitMCP over `kubernetes/website`) | HTTPS — no creds |
 | `red-hat-documentation` | Official Red Hat product docs | HTTPS — Red Hat SSO on first use |
+| `sonarqube` | Quality gates, issues, scanner CE tasks (not `/api/system`) | Python 3 + `mcp==2.3.0` stdio — `SONAR_HOST_URL` / `SONAR_TOKEN` |
 
 ### Prerequisites
 
@@ -53,6 +63,7 @@ No in-plugin MCP server — wire third-party connectors in `.mcp.json`.
 - Host must support **remote/HTTP** MCP (Cursor and most current agents do)
 - `GOOGLE_API_KEY` in the agent host environment for `gcp-docs` (see `.env.example`)
 - Red Hat account (SSO) for `red-hat-documentation` on first tool use
+- Python 3.10+ on PATH for `sonarqube` (`run.sh` creates the venv and installs `mcp==2.3.0`); `SONAR_HOST_URL` + `SONAR_TOKEN` (optional `SONAR_ORGANIZATION` on SonarCloud)
 
 ### 1. Terraform MCP (Go binary)
 
@@ -154,9 +165,27 @@ Official Red Hat docs MCP. Tools: `redhat_docs_search`, `redhat_docs_fetch`. Fir
 }
 ```
 
-### 8. Load the plugin MCP config
+### 8. SonarQube analysis MCP (in-plugin, GET-only)
 
-Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claude / Codex) or `mcp.json` (GitHub Copilot). GitHub Copilot in VS Code: [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md) — skills load from `skills/`; do not copy `commands/` into `com.github.copilot/`.
+Python 3 stdio server using the official **`mcp` SDK** (`MCPServer`, pin `mcp==2.3.0`) for **quality gates, issues, hotspots, measures, and scanner CE tasks**. GET calls go through `sonarclient.py` (allowlist only — not `python-sonarqube-api` / `sonarqube-sdk`, which expose writes). Host URL is taken only from `SONAR_HOST_URL` (no tool-supplied host).
+
+First start of `run.sh` creates `mcp-servers/sonarqube/.venv` and installs `requirements.txt`. Later starts reuse it unless the pin changes.
+
+```json
+"sonarqube": {
+  "type": "stdio",
+  "command": "bash",
+  "args": ["mcp-servers/sonarqube/run.sh"]
+}
+```
+
+Export `SONAR_HOST_URL` and `SONAR_TOKEN` (optional `SONAR_ORGANIZATION` on SonarCloud) where the IDE process can see them. Do **not** commit the token. Use **`/sonar`** (skill `sonar`) for the troubleshooting order.
+
+Official SonarSource MCP (Docker/Java) includes write tools; this plugin does not wire it.
+
+### 9. Load the plugin MCP config
+
+Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claude / Codex) or `mcp.json` (GitHub Copilot). GitHub Copilot in VS Code: [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md). Install a **packaged** Copilot zip, or run `./scripts/package.sh --stage` so `com.github.copilot/` exists in the checkout.
 
 ### References
 
@@ -167,16 +196,22 @@ Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claud
 - [MCP server for Red Hat Documentation](https://docs.redhat.com/en/documentation/mcp_server_for_red_hat_documentation/current) · endpoint `https://docs-mcp.api.redhat.com/mcp`
 - [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp-developer-reference) · endpoint `https://learn.microsoft.com/api/mcp`
 - [Google Developer Knowledge MCP](https://developers.google.com/knowledge/mcp) · endpoint `https://developerknowledge.googleapis.com/mcp`
+- SonarQube Web API (this plugin: `mcp-servers/sonarqube`, GET allowlist) · [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) (`mcp==2.3.0`)
 
 ## Validate & package
 
 ```bash
-chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh
-./scripts/validate.sh          # manifests, skills, commands, agents, GHA self-check
-./scripts/package.sh           # runs validate, writes dist/devops-cloud-architect.zip
+chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
+./scripts/validate.sh                       # manifests, skills, commands, agents, generated Copilot layout
+./scripts/package.sh                        # fat zip: dist/devops-cloud-architect.zip
+./scripts/package.sh --target copilot       # AP 1.0 + generated com.github.copilot/
+./scripts/package.sh --target cursor        # Cursor host layout
+./scripts/package.sh --target claude        # Claude Code host layout
+./scripts/package.sh --target codex         # Codex host layout
+./scripts/package.sh --stage                # write com.github.copilot/ into this checkout (gitignored)
 ```
 
-Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`.
+Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`, and generated `com.github.copilot/`.
 `package.sh` excludes the same and fails if junk slips into the zip.
 
 ## Command boundaries (easy to confuse)
@@ -186,6 +221,7 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `/grill` vs `/grilling` | `/grill` = requirements interview before shaping; `/grilling` = stress-test an existing plan |
 | `/debug` vs `/triage` | `/debug` = local/app repro + regression test; `/triage` = stabilize live incident first |
 | `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
+| `/sonar` vs `/mcp` | `/sonar` = quality gate / scanner jobs; `/mcp` = wire connectors |
 | `/debt` | Harvests `shortcut:` markers via **review** (not tdd) |
 
 ## Extend
@@ -193,9 +229,10 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | Add | Where |
 |-----|--------|
 | Skill | `skills/<name>/SKILL.md` + `agents/openai.yaml` |
-| Command | `commands/<name>.md` (Cursor / Claude / Codex). Copilot: invoke the **skill** name; see [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md) |
+| Command | `commands/<name>.md` (Copilot copy is generated at package time) |
+| Agent | `agents/<name>.md` (Copilot `.agent.md` is generated at package time) |
 | Third-party MCP | `.mcp.json` (Cursor / Claude / Codex) and `mcp.json` (Copilot) |
-| Hook | `hooks/scripts/` + host hook JSON (`hooks/hooks.json`, `hooks/claude-hooks.json`, `com.github.copilot/hooks/hooks.json`) |
+| Hook | `hooks/scripts/` + `hooks/hooks.json` (Cursor / Codex) and `hooks/claude-hooks.json` (Claude). Copilot hooks JSON is generated. |
 
 ## Skills
 
@@ -212,3 +249,4 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `research` | `/research` |
 | `grilling` | `/grilling` (also used by `/grill`) |
 | `domain` | `/domain` |
+| `sonar` | `/sonar` |

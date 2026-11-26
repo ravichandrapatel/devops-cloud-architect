@@ -19,15 +19,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      - name: Install PyYAML
+      - name: Install PyYAML and SonarQube MCP SDK
         shell: bash
         run: |
           set -euo pipefail
           python3 -u -m pip install --user pyyaml
+          python3 -m venv mcp-servers/sonarqube/.venv
+          mcp-servers/sonarqube/.venv/bin/pip install -r mcp-servers/sonarqube/requirements.txt
 
       - name: Run plugin validation
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh
+          chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
           ./scripts/validate.sh
+          ./scripts/package.sh --skip-validate --target copilot
+          ./scripts/package.sh --skip-validate --target cursor

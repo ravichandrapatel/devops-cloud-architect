@@ -32,6 +32,14 @@
     "red-hat-documentation": {
       "type": "streamable-http",
       "url": "https://docs-mcp.api.redhat.com/mcp"
+    },
+    "sonarqube": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "./mcp-servers/sonarqube/run.sh"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
     }
   }
 }

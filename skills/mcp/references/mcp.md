@@ -1,8 +1,9 @@
 # DevOps & Cloud MCP Server Selection, Security & Authoring
 
-This plugin wires third-party MCPs via root `.mcp.json` only (no in-plugin MCP server).
+This plugin wires MCP via root `.mcp.json`: third-party docs remotes, plus one
+in-plugin stdio server (`sonarqube` — GET-only quality gates / scanner jobs).
 
-Use this reference with `/mcp` when connecting AI coding agents to infrastructure tools. Custom servers belong in a **consumer** repo, never this plugin.
+Use this reference with `/mcp` when connecting AI coding agents to infrastructure tools. Extra custom servers belong in a **consumer** repo. For SonarQube analysis troubleshooting use **`/sonar`**.
 
 ## 1. Selection Ladder: Prefer Official & Read-Only First
 
@@ -36,7 +37,7 @@ Apply minimalism and fail-closed security to every MCP configuration:
 
 ## 3. Building Custom DevOps MCP Servers (FastMCP Pattern)
 
-Build a custom Python (`FastMCP`) or TypeScript MCP server **in the consuming application repo** only when no official server exposes internal platform APIs, runbooks, or CLI wrappers. Do not add one under this plugin:
+Build a custom Python (`FastMCP`) or TypeScript MCP server **in the consuming application repo** only when no official server exposes internal platform APIs, runbooks, or CLI wrappers. Do not add another under this plugin (`mcp-servers/sonarqube` is the analysis exception):
 
 1. **Design narrow, deterministic tools:**
    - Expose domain actions (`get_cell_health`, `validate_kyverno_policy`, `search_internal_docs`) rather than an unrestricted `run_bash` tool.
