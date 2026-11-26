@@ -199,21 +199,27 @@ else
   fail=1
 fi
 
-if python3 - "$ROOT/mcp.json" <<'PY'
+if python3 - "$ROOT/mcp.json" "$ROOT/.mcp.json" <<'PY'
 import json, sys
-mcp = json.load(open(sys.argv[1], encoding="utf-8"))
-sonar = mcp["mcpServers"]["sonarqube"]
+ap = json.load(open(sys.argv[1], encoding="utf-8"))
+host = json.load(open(sys.argv[2], encoding="utf-8"))
+sonar = ap["mcpServers"]["sonarqube"]
 ok = (
     sonar.get("type") == "stdio"
     and sonar.get("command") == "./mcp-servers/sonarqube/run.sh"
     and sonar.get("cwd") == "${PLUGIN_ROOT}"
 )
+url = "https://mcp.docs.terragrunt.com/mcp"
+tg_ap = ap["mcpServers"].get("terragrunt-docs", {})
+tg_host = host["mcpServers"].get("terragrunt-docs", {})
+ok = ok and tg_ap.get("url") == url and tg_ap.get("type") == "streamable-http"
+ok = ok and tg_host.get("url") == url and tg_host.get("type") == "http"
 sys.exit(0 if ok else 1)
 PY
 then
-  echo "OK: mcp.json sonarqube uses ./run.sh + cwd \${PLUGIN_ROOT}"
+  echo "OK: mcp.json sonarqube uses ./run.sh + cwd \${PLUGIN_ROOT}; terragrunt-docs wired"
 else
-  echo "FAIL: mcp.json sonarqube must be type stdio, command ./mcp-servers/sonarqube/run.sh, cwd \${PLUGIN_ROOT}" >&2
+  echo "FAIL: mcp.json sonarqube must be type stdio, command ./mcp-servers/sonarqube/run.sh, cwd \${PLUGIN_ROOT}; terragrunt-docs must be in mcp.json (streamable-http) and .mcp.json (http)" >&2
   fail=1
 fi
 

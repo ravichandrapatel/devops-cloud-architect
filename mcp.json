@@ -29,6 +29,10 @@
       "type": "streamable-http",
       "url": "https://schemas.fluxoperator.dev/mcp"
     },
+    "terragrunt-docs": {
+      "type": "streamable-http",
+      "url": "https://mcp.docs.terragrunt.com/mcp"
+    },
     "sonarqube": {
       "type": "stdio",
       "command": "./mcp-servers/sonarqube/run.sh",

@@ -54,7 +54,7 @@ VS Code discovers `~/.copilot/installed-plugins/`.
 | This package | Copilot VS Code |
 |--------------|-----------------|
 | `skills/<name>/SKILL.md` | Skills. Shown in **Configure Skills** and as `/<name>`. |
-| `mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, GET-only `sonarqube`. |
+| `mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `terragrunt-docs`, GET-only `sonarqube`. |
 | `com.github.copilot/commands/*.md` | Slash commands (`/architect`, `/sonar`, …), **generated** from `commands/`. |
 | `com.github.copilot/agents/researcher.agent.md` | Custom agent **researcher** (read/search, no sonarqube), **generated** from `agents/researcher.md`. |
 | `com.github.copilot/agents/sonar-triage.agent.md` | Custom agent **sonar-triage** (`sonarqube/*` + read/search), **generated** from `agents/sonar-triage.md`. |
@@ -111,7 +111,7 @@ You can also copy `mcpServers` from `mcp.json` into user/workspace MCP settings 
 1. Plugins page: `devops-cloud-architect` listed and enabled for Copilot + this workspace.
 2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `python`, `sonar`, `terraform`, … (14 skills).
 3. New Copilot chat: `/iac`, `/domain`, and `/architect` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
-4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
+4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `terragrunt-docs`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
 5. Edit a workflow YAML (or a `.tf` file) and confirm the post-tool hook can run (`python3 hooks/scripts/post_tool_hook.py`).
 
 If the plugin is missing: `chat.plugins.enabled`, Copilot harness, `plugin.json` `name` is kebab-case `devops-cloud-architect`, and you installed the **plugin root** (not `skills/` alone).

@@ -28,6 +28,7 @@ Load **gha** for workflow YAML.
 | Kustomize overlay, patches, `kustomize build` | [kustomize.md](references/kustomize.md) |
 | Argo CD Application / ApplicationSet / patterns (App of Apps, matrix, previews) | [argocd.md](references/argocd.md) |
 | Kubernetes / Flux / Argo / ecosystem CRD fields | MCP **flux-schema-catalog** (`get_schema`) |
+| Terragrunt HCL, flags, DAG, upgrades | MCP **terragrunt-docs** (`search_docs` / `lookup_reference` / `modernize`) |
 | `.tf` modules, tests, state surgery | **terraform** |
 | Workflow YAML | **gha** |
 

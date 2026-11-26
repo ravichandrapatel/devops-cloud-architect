@@ -28,6 +28,10 @@
       "type": "http",
       "url": "https://schemas.fluxoperator.dev/mcp"
     },
+    "terragrunt-docs": {
+      "type": "http",
+      "url": "https://mcp.docs.terragrunt.com/mcp"
+    },
     "sonarqube": {
       "type": "stdio",
       "command": "bash",

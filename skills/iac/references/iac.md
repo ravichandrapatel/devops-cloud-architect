@@ -40,7 +40,7 @@ GitOps (Argo CD) is the apply path for cluster YAML. Do not add a second control
 
 Before declaring IaC complete, verify at real boundaries:
 
-1. **Static & Schema Validation:** `terraform fmt -check`, `terraform validate`, `tflint`, `helm lint`, `helm template` / `kustomize build` piped to `kubeconform`. For CRD fields, query MCP **flux-schema-catalog** (`get_schema`) instead of guessing.
+1. **Static & Schema Validation:** `terraform fmt -check`, `terraform validate`, `tflint`, `helm lint`, `helm template` / `kustomize build` piped to `kubeconform`. For CRD fields, query MCP **flux-schema-catalog** (`get_schema`) instead of guessing. For Terragrunt flags, DAG, and upgrades, query MCP **terragrunt-docs**.
 2. **Policy-as-Code Gate:** Run `kyverno apply`, `conftest test`, or `checkov` against rendered manifests/plans to enforce security and tagging invariants.
 3. **Behavioral / Integration Contract:** Run `terraform test` (`tftest.hcl`), Terratest, Helm unittest, or ephemeral preview environment smoke checks against real endpoints.
 4. **Plan / Diff Inspection:** Terraform: no unexpected `-/+`. Helm/Kustomize: diff **rendered** YAML. Argo CD: `argocd app diff` is read-only — do not sync prod to inspect.

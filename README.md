@@ -54,9 +54,10 @@ Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
 | `azure-docs` | Official Microsoft Learn / Azure docs | HTTPS — no creds |
 | `gcp-docs` | Official Google Developer Knowledge (incl. docs.cloud.google.com) | HTTPS — `GOOGLE_API_KEY` |
 | `flux-schema-catalog` | Kubernetes + CNCF CRD JSON Schema for agents (no cluster) | HTTPS — no creds |
+| `terragrunt-docs` | Official Terragrunt docs, CLI reference, patterns | HTTPS — no creds |
 | `sonarqube` | Quality gates, issues, scanner CE tasks (not `/api/system`) | Python 3 + `mcp==2.3.0` stdio — `SONAR_HOST_URL` / `SONAR_TOKEN` |
 
-Root `mcp.json` is always-on for the whole plugin (Agent Plugins 1.0 injects every server schema). Defaults: Terraform registry + AWS/Azure/GCP docs + Flux Schema catalog + Sonar. Kubernetes GitMCP and Red Hat docs stay **optional** (`/mcp`, sections 6–7). `sonarqube` stays in root so Copilot **sonar-triage** can call it. For a single-cloud repo, disable unused remotes in a user MCP overlay rather than growing plugin `mcp.json`.
+Root `mcp.json` is always-on for the whole plugin (Agent Plugins 1.0 injects every server schema). Defaults: Terraform registry + AWS/Azure/GCP docs + Flux Schema catalog + Terragrunt docs + Sonar. Kubernetes GitMCP and Red Hat docs stay **optional** (`/mcp`, sections 7–8). `sonarqube` stays in root so Copilot **sonar-triage** can call it. For a single-cloud repo, disable unused remotes in a user MCP overlay rather than growing plugin `mcp.json`.
 
 ### Prerequisites
 
@@ -181,7 +182,22 @@ Do **not** confuse this with the **Flux Operator cluster MCP** ([fluxoperator.de
 
 Do **not** confuse this with cluster API MCPs (`containers/kubernetes-mcp-server`, GKE MCP) — those need kubeconfig/cloud auth and can mutate clusters.
 
-### 7. Red Hat Documentation MCP (optional — not in root `mcp.json`)
+### 7. Terragrunt docs MCP (`terragrunt-docs`, wired)
+
+Official Terragrunt documentation MCP ([docs.terragrunt.com](https://docs.terragrunt.com/)). Read-only: docs, CLI reference, design patterns, changelog, version compatibility, and Gruntwork example repos. **No auth.** Use it for Terragrunt HCL, flags, DAG/stack behavior, and upgrades (`search_docs` → `read_doc_page`; `lookup_reference`; `modernize` on verbatim config). Not a live-cluster or AWS control-plane MCP.
+
+Wired in `.mcp.json` / `mcp.json`:
+
+```json
+"terragrunt-docs": {
+  "type": "http",
+  "url": "https://mcp.docs.terragrunt.com/mcp"
+}
+```
+
+Agent Plugins uses `"type": "streamable-http"` for the same URL.
+
+### 8. Red Hat Documentation MCP (optional — not in root `mcp.json`)
 
 Official Red Hat docs MCP. Add via `/mcp` when a session needs it. Tools: `redhat_docs_search`, `redhat_docs_fetch`. First use opens Red Hat SSO.
 
@@ -192,7 +208,7 @@ Official Red Hat docs MCP. Add via `/mcp` when a session needs it. Tools: `redha
 }
 ```
 
-### 8. SonarQube analysis MCP (in-plugin, GET-only)
+### 9. SonarQube analysis MCP (in-plugin, GET-only)
 
 Python 3 stdio server using the official **`mcp` SDK** (`MCPServer`, pin `mcp==2.3.0`) for **quality gates, issues, hotspots, measures, and scanner CE tasks**. GET calls go through `sonarclient.py` (allowlist only — not `python-sonarqube-api` / `sonarqube-sdk`, which expose writes). Host URL is taken only from `SONAR_HOST_URL` (no tool-supplied host).
 
@@ -210,7 +226,7 @@ Export `SONAR_HOST_URL` and `SONAR_TOKEN` (optional `SONAR_ORGANIZATION` on Sona
 
 Official SonarSource MCP (Docker/Java) includes write tools; this plugin does not wire it.
 
-### 9. Load the plugin MCP config
+### 10. Load the plugin MCP config
 
 Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claude / Codex) or `mcp.json` (GitHub Copilot). GitHub Copilot in VS Code: [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md). Install a **packaged** Copilot zip, or run `./scripts/package.sh --stage` so `com.github.copilot/` exists in the checkout.
 
@@ -220,6 +236,7 @@ Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claud
 - [AWS Knowledge MCP](https://github.com/awslabs/mcp/tree/main/src/aws-knowledge-mcp-server) · endpoint `https://knowledge-mcp.global.api.aws`
 - [Local AWS Documentation MCP](https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server) (optional `uvx` / Docker)
 - [Flux Schema MCP](https://schemas.fluxoperator.dev/agents/) · endpoint `https://schemas.fluxoperator.dev/mcp` · [fluxcd/flux-schema catalog](https://github.com/fluxcd/flux-schema/blob/main/catalog/README.md) · [Flux Schema announcement](https://fluxcd.io/blog/2026/07/flux-schema-validation/)
+- [Terragrunt docs MCP](https://docs.terragrunt.com/) · endpoint `https://mcp.docs.terragrunt.com/mcp`
 - [GitMCP · kubernetes/website](https://gitmcp.io/kubernetes/website) · [martoc/mcp-kubernetes-documentation](https://github.com/martoc/mcp-kubernetes-documentation) (Docker alt)
 - [MCP server for Red Hat Documentation](https://docs.redhat.com/en/documentation/mcp_server_for_red_hat_documentation/current) · endpoint `https://docs-mcp.api.redhat.com/mcp`
 - [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp-developer-reference) · endpoint `https://learn.microsoft.com/api/mcp`

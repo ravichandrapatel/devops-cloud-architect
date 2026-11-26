@@ -13,14 +13,14 @@ permissions:
 
 # Terraform & OpenTofu
 
-Diagnose-first HCL. Load only the matching reference. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**.
+Diagnose-first HCL. Load only the matching reference. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **iac** + MCP **`terragrunt-docs`**.
 
 ## Boundaries
 
 | Need | Skill |
 |------|--------|
 | `.tf` modules, tests, state surgery | **this skill** (`/terraform`) |
-| Multi-stack layout, blast-radius, Terragrunt/cells | **iac** |
+| Multi-stack layout, blast-radius, Terragrunt/cells | **iac** + MCP **terragrunt-docs** |
 | Workflow YAML | **gha** |
 | Quality gate of scanned code | `/sonar` |
 
