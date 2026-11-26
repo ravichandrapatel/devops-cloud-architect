@@ -1,11 +1,11 @@
 ---
 name: iac
 description: >-
-  Multi-stack layout, cell blueprints, state isolation boundaries, blast-radius
-  analysis, dependency graphs, and environment promotion across cloud
-  infrastructure. Intensity lite|full|ultra. Use for /iac, /architect, /mode,
-  /lite, /full, /ultra. Not .tf module implementation, terraform test, or
-  state-file surgery (/terraform).
+  Multi-stack layout, cell blueprints, Helm charts, Kustomize overlays, Argo CD
+  GitOps, state isolation, blast-radius, dependency graphs, and environment
+  promotion. Intensity lite|full|ultra. Use for /iac, /architect, /mode, /lite,
+  /full, /ultra. Not .tf module implementation, terraform test, or state-file
+  surgery (/terraform).
 permissions:
   - file_read
   - file_write
@@ -14,10 +14,22 @@ permissions:
 
 # Architecture & IaC
 
-Platform design and IaC execution. Deep playbook:
-[references/iac.md](references/iac.md).
+Platform design and IaC execution. Architecture playbook:
+[references/iac.md](references/iac.md). Load one specialized reference from
+the table below. Load **terraform** for `.tf` modules, tests, and state.
+Load **gha** for workflow YAML.
 
-Load **terraform** for Terraform/OpenTofu modules, tests, and state. Load **gha** when authoring or reviewing CI workflows (this plugin does not ship Terraform CI/CD templates).
+## Diagnose (load on demand)
+
+| Need | Load |
+|------|------|
+| Layout, blast-radius, promotion, ladder | [iac.md](references/iac.md) |
+| Helm chart, values, `helm lint` / `helm template` | [helm.md](references/helm.md) |
+| Kustomize overlay, patches, `kustomize build` | [kustomize.md](references/kustomize.md) |
+| Argo CD Application / ApplicationSet / patterns (App of Apps, matrix, previews) | [argocd.md](references/argocd.md) |
+| Kubernetes / Flux / Argo / ecosystem CRD fields | MCP **flux-schema-catalog** (`get_schema`) |
+| `.tf` modules, tests, state surgery | **terraform** |
+| Workflow YAML | **gha** |
 
 ## Intensity modes
 

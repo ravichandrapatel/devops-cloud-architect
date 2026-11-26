@@ -15,7 +15,8 @@ Before writing a custom MCP server, check existing official or vetted servers in
   - **Microsoft Learn MCP (remote):** `https://learn.microsoft.com/api/mcp` (wired as `azure-docs`). Unauthenticated Azure/Microsoft docs. Not Azure resource MCP.
   - **Google Developer Knowledge MCP (remote):** `https://developerknowledge.googleapis.com/mcp` (wired as `gcp-docs`). Needs `GOOGLE_API_KEY` via `X-Goog-Api-Key`. Covers docs.cloud.google.com. Not Compute/GKE product MCPs.
   - **HashiCorp Terraform MCP:** Go binary `terraform-mcp-server` (wired as `terraform` with `--toolsets registry`). No TFE token for public registry docs.
-  - **Kubernetes docs (optional, not in root `mcp.json`):** `https://gitmcp.io/kubernetes/website`. Add via `/mcp` when needed. Not a cluster API MCP.
+  - **Flux Schema catalog (wired as `flux-schema-catalog`):** `https://schemas.fluxoperator.dev/mcp`. Daily JSON Schema for **thousands of CRDs** (Kubernetes core, Flux, Argo, Gateway API, cert-manager, Crossplane, Cilium, Prometheus Operator, …). Built for agents: `grep_catalog` → `get_schema`. No auth, no cluster. Not the Flux Operator **cluster** MCP.
+  - **Kubernetes website (optional, not in root `mcp.json`):** `https://gitmcp.io/kubernetes/website`. Narrative docs only. Prefer Flux Schema for field/CRD lookup.
   - **Red Hat Documentation MCP (optional, not in root `mcp.json`):** `https://docs-mcp.api.redhat.com/mcp`. SSO on first use. Add via `/mcp` when needed.
   - See README **MCP installation**. Prefer official MCP servers over scraping docs by hand.
 2. **Cloud Provider Control Planes (Scoped Read-Only Identity):**
@@ -32,7 +33,7 @@ Apply minimalism and fail-closed security to every MCP configuration:
 
 - **Default to read-only:** Strip write/delete tools or enforce read-only flags in local IDE configs (`.vscode/mcp.json`, `.cursor/mcp.json`, CLI config). Infrastructure mutations belong in version-controlled GitOps PRs, not ad-hoc agent tool calls.
 - **Isolate credentials:** Never pass root/admin profiles to an MCP server. Use short-lived STS/OIDC sessions or scoped service accounts limited to non-production or read-only views.
-- **Audit context bloat:** Enable only the 2 to 4 MCP servers needed for the active task; loading dozens of tool schemas degrades tool selection accuracy and burns context tokens.
+- **Audit context bloat:** Agent Plugins 1.0 loads **every** server in root `mcp.json` when the plugin is enabled. Agent `tools:` lists do **not** stop that schema inject. Keep root `mcp.json` to the wired defaults (terraform registry + AWS/Azure/GCP docs + flux-schema-catalog + sonarqube). Kubernetes GitMCP and Red Hat stay opt-in via `/mcp`. For a single-cloud repo, disable unused remotes in a **user** MCP overlay — do not add more servers to plugin `mcp.json`. `sonarqube` stays in root so Copilot **sonar-triage** can call it.
 - **Follow modern MCP auth standards:** For remote HTTP MCP servers, use stateless Streamable HTTP transport with explicit resource handles and OAuth / Client ID Metadata Documents (CIMD) validation rather than static shared tokens.
 
 ## 3. Building Custom DevOps MCP Servers (FastMCP Pattern)

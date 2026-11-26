@@ -24,6 +24,10 @@
         "X-Goog-Api-Key": "${env:GOOGLE_API_KEY}"
       }
     },
+    "flux-schema-catalog": {
+      "type": "http",
+      "url": "https://schemas.fluxoperator.dev/mcp"
+    },
     "sonarqube": {
       "type": "stdio",
       "command": "bash",

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Python coding standards"
+  short_description: "Exceptions, asyncio, SOLID, Pydantic, Pythonic OOP"
+  default_prompt: "Use $python for Python coding standards when writing or refactoring .py files."
+policy:
+  allow_implicit_invocation: true

@@ -192,6 +192,31 @@ else
   fail=1
 fi
 
+if python3 -Bu hooks/scripts/post_tool_hook.py --self-check; then
+  echo "OK: post_tool_hook.py --self-check"
+else
+  echo "FAIL: post_tool_hook.py --self-check" >&2
+  fail=1
+fi
+
+if python3 - "$ROOT/mcp.json" <<'PY'
+import json, sys
+mcp = json.load(open(sys.argv[1], encoding="utf-8"))
+sonar = mcp["mcpServers"]["sonarqube"]
+ok = (
+    sonar.get("type") == "stdio"
+    and sonar.get("command") == "./mcp-servers/sonarqube/run.sh"
+    and sonar.get("cwd") == "${PLUGIN_ROOT}"
+)
+sys.exit(0 if ok else 1)
+PY
+then
+  echo "OK: mcp.json sonarqube uses ./run.sh + cwd \${PLUGIN_ROOT}"
+else
+  echo "FAIL: mcp.json sonarqube must be type stdio, command ./mcp-servers/sonarqube/run.sh, cwd \${PLUGIN_ROOT}" >&2
+  fail=1
+fi
+
 for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
   [[ -f "$wf" ]] || continue
   if ./skills/gha/scripts/validate.sh "$wf"; then

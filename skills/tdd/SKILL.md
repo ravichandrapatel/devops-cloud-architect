@@ -19,7 +19,7 @@ Application implementation and debugging. Deep playbook:
 
 When the slice touches IaC, GitOps, or clusters, load **iac** for the Infrastructure Simplicity Ladder, blast-radius pre-flight, non-negotiable guardrails, and **mandatory risk closeout**. Application code uses this skill’s Simplicity Ladder; infra uses the ladder in **iac**.
 
-For shaping before implementation, load **shape**; for CI YAML load **gha**.
+For shaping before implementation, load **shape**; for CI YAML load **gha**. When the code is Python, also load **python** (coding standards).
 
 ## Mandatory risk closeout
 

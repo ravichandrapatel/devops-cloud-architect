@@ -1,8 +1,9 @@
 ---
 name: review
 description: >-
-  Diff review, whole-repo audit, shortcut-debt ledger, intensity help, and
-  session retro. Use for /audit, /debt, /mode-help, /retro, or when reviewing a diff.
+  Diff review, whole-repo audit, shortcut-debt ledger, command router,
+  intensity help, and session retro. Use for /help, /audit, /debt,
+  /mode-help, /retro, or when reviewing a diff.
 permissions:
   - file_read
   - file_write
@@ -13,7 +14,7 @@ permissions:
 Quality and learning loops. Deep playbook:
 [references/review.md](references/review.md).
 
-For GitHub Actions YAML in scope, load **gha**.
+For GitHub Actions YAML in scope, load **gha**. For `.py` diffs, also load **python**.
 
 No token budget: less code → fewer tokens as a side effect.
 
@@ -28,6 +29,7 @@ End every `/review`, audit summary, and retro with **1–2 lines**:
 
 | Command | Focus |
 |---------|--------|
+| `/help` | Workflow router (greenfield vs execute) + confuse-pairs |
 | `/review` | Diff review (max 10): Must / Should / Nice + Verdict |
 | `/audit` | Whole-repo/path audit (max 20), same format |
 | `/debt` | Harvest `shortcut:` markers into a ledger |

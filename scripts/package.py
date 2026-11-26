@@ -34,18 +34,19 @@ SKIP_NAME = {".DS_Store", "Thumbs.db", ".env", "AGENTS.md"}
 SKIP_SUFFIX = {".pyc", ".pyo", ".log", ".tmp", ".zip"}
 
 # Relative paths kept for a slim host zip. "all" copies the whole tree instead.
+# AP 1.0 portable set is plugin.json + skills/ + mcp.json. mcp-servers/ is the
+# bundled stdio payload referenced by mcp.json (`./mcp-servers/...`).
+AP_TOP_ALLOWED = {
+    "plugin.json",
+    "LICENSE",
+    "README.md",
+    ".env.example",
+    "skills",
+    "mcp.json",
+    "mcp-servers",
+}
 HOST_KEEP = {
-    "ap": {
-        "plugin.json",
-        "LICENSE",
-        "README.md",
-        ".env.example",
-        "docs",
-        "skills",
-        "mcp.json",
-        "mcp-servers",
-        "hooks/scripts",
-    },
+    "ap": set(AP_TOP_ALLOWED),
     "copilot": {
         "plugin.json",
         "LICENSE",
@@ -122,6 +123,11 @@ def copilot_agent_text(src: str) -> str:
     return text.replace("readonly: true", "tools: ['read', 'search']")
 
 
+def rewrite_copilot_command(cmd: str) -> str:
+    """Resolve plugin-relative ./paths; keep a leading interpreter (python3)."""
+    return re.sub(r"(^|[\s])\./", r"\1${PLUGIN_ROOT}/", cmd)
+
+
 def copilot_hooks_from(cursor_hooks: dict) -> dict:
     data = json.loads(json.dumps(cursor_hooks))
     for items in data.get("hooks", {}).values():
@@ -132,8 +138,8 @@ def copilot_hooks_from(cursor_hooks: dict) -> dict:
                 continue
             item.setdefault("type", "command")
             cmd = item.get("command", "")
-            if isinstance(cmd, str) and cmd.startswith("./"):
-                item["command"] = "${PLUGIN_ROOT}/" + cmd[2:]
+            if isinstance(cmd, str):
+                item["command"] = rewrite_copilot_command(cmd)
     return data
 
 
@@ -191,7 +197,7 @@ def copy_source(root: Path, dest: Path, target: str) -> None:
 
 
 def needs_copilot_ns(target: str) -> bool:
-    return target in {"all", "ap", "copilot"}
+    return target in {"all", "copilot"}
 
 
 def stage_tree(root: Path, dest: Path, target: str) -> None:
@@ -261,9 +267,32 @@ def check_copilot_ns(root: Path, staged: Path) -> None:
         (staged / "com.github.copilot" / "hooks" / "hooks.json").read_text(encoding="utf-8")
     )
     cmd = hooks["hooks"]["postToolUse"][0]["command"]
-    if "${PLUGIN_ROOT}/hooks/scripts/check-gha-hook.sh" not in cmd:
+    if "python3" not in cmd or "${PLUGIN_ROOT}/hooks/scripts/post_tool_hook.py" not in cmd:
         raise SystemExit(f"FAIL: Copilot hooks command not rewritten: {cmd}")
     print("OK: generated com.github.copilot/ matches commands/ + agents/ + hooks/")
+
+
+def check_ap_layout(staged: Path) -> None:
+    extra = sorted(p.name for p in staged.iterdir() if p.name not in AP_TOP_ALLOWED)
+    if extra:
+        raise SystemExit(f"FAIL: AP package has non-portable top-level: {extra}")
+    for required in (
+        "plugin.json",
+        "mcp.json",
+        "skills/sonar/SKILL.md",
+        "mcp-servers/sonarqube/run.sh",
+    ):
+        if not (staged / required).is_file():
+            raise SystemExit(f"FAIL: AP package missing {required}")
+    mcp = json.loads((staged / "mcp.json").read_text(encoding="utf-8"))
+    sonar = mcp["mcpServers"]["sonarqube"]
+    if sonar.get("type") != "stdio":
+        raise SystemExit("FAIL: sonarqube type must be stdio")
+    if sonar.get("command") != "./mcp-servers/sonarqube/run.sh":
+        raise SystemExit(f"FAIL: sonarqube command must be plugin-relative: {sonar.get('command')}")
+    if sonar.get("cwd") != "${PLUGIN_ROOT}":
+        raise SystemExit(f"FAIL: sonarqube cwd must be ${{PLUGIN_ROOT}}: {sonar.get('cwd')}")
+    print("OK: AP package is portable (plugin.json + skills/ + mcp.json + mcp-servers/)")
 
 
 def run_check(root: Path) -> None:
@@ -276,7 +305,8 @@ def run_check(root: Path) -> None:
             "mcp.json",
             "skills/sonar/SKILL.md",
             "mcp-servers/sonarqube/run.sh",
-            "hooks/scripts/check-gha-hook.sh",
+            "hooks/scripts/post_tool_hook.py",
+            "com.github.copilot/commands/help.md",
         ):
             if not (staged / required).is_file():
                 raise SystemExit(f"FAIL: copilot package missing {required}")
@@ -284,6 +314,15 @@ def run_check(root: Path) -> None:
             raise SystemExit("FAIL: copilot package should not ship root commands/")
         if (staged / ".mcp.json").exists():
             raise SystemExit("FAIL: copilot package should not ship .mcp.json")
+        if (staged / "agents").exists():
+            raise SystemExit("FAIL: copilot package should not ship root agents/")
+        ap = Path(tmp) / "ap"
+        stage_tree(root, ap, "ap")
+        check_ap_layout(ap)
+        if (ap / "com.github.copilot").exists():
+            raise SystemExit("FAIL: AP package must not include com.github.copilot/")
+        if (ap / "commands").exists() or (ap / "hooks").exists():
+            raise SystemExit("FAIL: AP package must not ship commands/ or hooks/")
 
 
 def default_out(root: Path, target: str) -> Path:
@@ -299,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         "--target",
         choices=TARGETS,
         default="all",
-        help="Host layout. default: all (fat zip + generated Copilot namespace)",
+        help="Host layout. ap = spec-strict portable zip; copilot adds com.github.copilot/",
     )
     parser.add_argument("--out", help="Zip path (default: dist/devops-cloud-architect[-target].zip)")
     parser.add_argument(
@@ -310,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Generate a temp Copilot layout and verify it; do not write a zip",
+        help="Verify Copilot + AP layouts in a temp dir; do not write a zip",
     )
     args = parser.parse_args(argv)
 

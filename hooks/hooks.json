@@ -3,7 +3,7 @@
   "hooks": {
     "postToolUse": [
       {
-        "command": "./hooks/scripts/check-gha-hook.sh",
+        "command": "python3 ./hooks/scripts/post_tool_hook.py",
         "timeout": 5
       }
     ]

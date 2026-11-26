@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       sed -n '2,3p' "$0"
-      echo "  --target all|ap|copilot|cursor|claude|codex   (default: all)"
+      echo "  --target all|ap|copilot|cursor|claude|codex   (default: all; ap = spec-strict)"
       echo "  --out PATH                                    zip path"
       echo "  --stage                                       write com.github.copilot/ into the tree"
       echo "  --check                                       verify generated Copilot layout only"

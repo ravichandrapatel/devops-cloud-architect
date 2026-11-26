@@ -24,6 +24,7 @@ this plugin.
 
 | Command | What it does |
 |---------|--------------|
+| `/help` | Workflow router (greenfield vs execute) |
 | `/mode`, `/lite`, `/full`, `/ultra` | Set intensity (iac) |
 | `/review` | Diff review: bugs, security, load, tests, speed, lean |
 | `/audit` | Same checks for the whole repo, ranked |

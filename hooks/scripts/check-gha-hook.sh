@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Post-tool hook: lint edited GitHub Actions YAML via check_gha.py hook mode.
+# Thin wrapper: prefer python3 hooks/scripts/post_tool_hook.py from hooks.json.
 set -euo pipefail
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-CHECKER="$ROOT/skills/gha/scripts/check_gha.py"
-
-if ! command -v python3 >/dev/null 2>&1 || [[ ! -f "$CHECKER" ]]; then
-  cat >/dev/null || true
+HOOK="$ROOT/hooks/scripts/post_tool_hook.py"
+if ! command -v python3 >/dev/null 2>&1 || [[ ! -f "$HOOK" ]]; then
   printf '{}\n'
   exit 0
 fi
-
-python3 "$CHECKER" || printf '{}\n'
+exec python3 "$HOOK"

@@ -18,9 +18,10 @@ Host overlays (ignored by AP 1.0 clients): `.cursor-plugin/`, `.claude-plugin/`,
 
 ```bash
 ./scripts/validate.sh
-./scripts/package.sh --target copilot   # AP zip + generated Copilot namespace
+./scripts/package.sh --target ap        # spec-strict: plugin.json + skills/ + mcp.json + mcp-servers/
+./scripts/package.sh --target copilot   # portable + generated com.github.copilot/
 ./scripts/package.sh --target cursor
-./scripts/package.sh --check            # generated Copilot layout only
+./scripts/package.sh --check            # Copilot + AP layouts
 ```
 
 Do not commit `dist/`, `.venv/`, or generated `com.github.copilot/`. Do not commit `.env` or tokens.
@@ -30,5 +31,6 @@ Do not commit `dist/`, `.venv/`, or generated `com.github.copilot/`. Do not comm
 - SonarQube MCP is GET-only (`mcp-servers/sonarqube`). Do not add write APIs or `/api/system`.
 - Copilot **researcher** is docs-only; quality gates use **sonar-triage** (`sonarqube/*`).
 - Terraform skill omits upstream CI/CD templates; pipeline YAML stays in **gha**.
+- Post-tool hook is `python3 hooks/scripts/post_tool_hook.py` (GHA YAML + `terraform fmt -check`). Do not switch it back to a bash-only command.
 - Do not read or print secrets.
 - Do not push unless the user explicitly approves the push.

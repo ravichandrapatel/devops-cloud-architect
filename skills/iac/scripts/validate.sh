@@ -5,7 +5,8 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$(cd "$DIR/.." && pwd)"
 
 fail=0
-for f in SKILL.md agents/openai.yaml references/iac.md; do
+for f in SKILL.md agents/openai.yaml references/iac.md \
+         references/helm.md references/kustomize.md references/argocd.md; do
   if [[ ! -f "$SKILL/$f" ]]; then
     echo "FAIL: missing $SKILL/$f" >&2
     fail=1

@@ -54,11 +54,11 @@ VS Code discovers `~/.copilot/installed-plugins/`.
 | This package | Copilot VS Code |
 |--------------|-----------------|
 | `skills/<name>/SKILL.md` | Skills. Shown in **Configure Skills** and as `/<name>`. |
-| `mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, GET-only `sonarqube`. |
+| `mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, GET-only `sonarqube`. |
 | `com.github.copilot/commands/*.md` | Slash commands (`/architect`, `/sonar`, …), **generated** from `commands/`. |
 | `com.github.copilot/agents/researcher.agent.md` | Custom agent **researcher** (read/search, no sonarqube), **generated** from `agents/researcher.md`. |
 | `com.github.copilot/agents/sonar-triage.agent.md` | Custom agent **sonar-triage** (`sonarqube/*` + read/search), **generated** from `agents/sonar-triage.md`. |
-| `com.github.copilot/hooks/hooks.json` | Post-tool GHA lint, **generated** from `hooks/hooks.json` with `${PLUGIN_ROOT}`. |
+| `com.github.copilot/hooks/hooks.json` | Post-tool GHA + `terraform fmt -check` via `python3 …/post_tool_hook.py`, **generated** from `hooks/hooks.json` with `${PLUGIN_ROOT}`. |
 | `commands/*.md` | Source of truth. Cursor/Claude/Codex load these; Copilot does not. |
 | `agents/*.md` | Source of truth for Cursor/Claude/Codex subagents. |
 | `.mcp.json` | **Not loaded** by Copilot. Cursor/Claude/Codex. Same servers as `mcp.json`. |
@@ -75,17 +75,18 @@ Skills load as `/<skill-name>`. Copilot also loads slash commands from `com.gith
 |----------|--------|-------------------------------------|
 | Domain glossary / ADRs | `/domain` | `/domain` |
 | Shape / decision mapping | `/shape` | `/architect`, `/grill`, `/slice`, `/to-spec`, `/to-tickets` |
-| IaC / intensity | `/iac` | `/iac`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
+| IaC / Helm / Kustomize / Argo CD | `/iac` | `/iac`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
 | App TDD / debug | `/tdd` | `/implement`, `/tdd`, `/debug` |
 | Incident triage | `/triage` | `/triage` |
 | Wire docs MCP | `/mcp` | `/mcp` |
-| Diff review / debt / retro | `/review` | `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
+| Diff review / debt / retro | `/review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
 | Workflow YAML | `/gha` | `/author-gha`, `/review-gha` |
 | GitHub audit logs | `/gh-audit` | `/gh-audit` |
 | Primary-source research | `/research` | `/research` |
 | Stress-test a plan | `/grilling` | `/grilling` |
 | Quality gate / scanner jobs | `/sonar` | `/sonar` |
 | Terraform / OpenTofu HCL | `/terraform` | `/terraform` (CI YAML is `/author-gha`) |
+| Python coding standards | `/python` | `/python` (TDD is `/tdd`) |
 
 Natural language also works if the skill `description` matches, for example: “Triage this cluster outage using the triage skill.”
 
@@ -108,10 +109,10 @@ You can also copy `mcpServers` from `mcp.json` into user/workspace MCP settings 
 ## 7. Verify
 
 1. Plugins page: `devops-cloud-architect` listed and enabled for Copilot + this workspace.
-2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `sonar`, `terraform`, … (13 skills).
+2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `python`, `sonar`, `terraform`, … (14 skills).
 3. New Copilot chat: `/iac`, `/domain`, and `/architect` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
-4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
-5. Edit a workflow YAML and confirm the GHA hook script can run (`python3`, `skills/gha/scripts/check_gha.py`).
+4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
+5. Edit a workflow YAML (or a `.tf` file) and confirm the post-tool hook can run (`python3 hooks/scripts/post_tool_hook.py`).
 
 If the plugin is missing: `chat.plugins.enabled`, Copilot harness, `plugin.json` `name` is kebab-case `devops-cloud-architect`, and you installed the **plugin root** (not `skills/` alone).
 
