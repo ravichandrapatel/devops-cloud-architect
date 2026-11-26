@@ -23,7 +23,7 @@ devops-cloud-architect/
 │   ├── scripts/
 │   └── references/
 ├── commands/                   # slash commands (source of truth)
-├── agents/                     # host subagents (researcher.md)
+├── agents/                     # host subagents (researcher, sonar-triage)
 ├── hooks/
 │   ├── hooks.json              # Cursor / Codex postToolUse
 │   ├── claude-hooks.json       # Claude Code PostToolUse
@@ -52,9 +52,9 @@ Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
 | `aws-knowledge` | Official AWS docs / knowledge | HTTPS — no creds |
 | `azure-docs` | Official Microsoft Learn / Azure docs | HTTPS — no creds |
 | `gcp-docs` | Official Google Developer Knowledge (incl. docs.cloud.google.com) | HTTPS — `GOOGLE_API_KEY` |
-| `kubernetes-docs` | kubernetes.io website docs (GitMCP over `kubernetes/website`) | HTTPS — no creds |
-| `red-hat-documentation` | Official Red Hat product docs | HTTPS — Red Hat SSO on first use |
 | `sonarqube` | Quality gates, issues, scanner CE tasks (not `/api/system`) | Python 3 + `mcp==2.3.0` stdio — `SONAR_HOST_URL` / `SONAR_TOKEN` |
+
+Root `mcp.json` is kept small on purpose (three cloud docs + Terraform registry + Sonar). Kubernetes GitMCP and Red Hat docs are **optional** — add with `/mcp` when a session needs them (see sections 6–7 below).
 
 ### Prerequisites
 
@@ -62,7 +62,6 @@ Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
 - Outbound HTTPS to the remote MCP hosts below
 - Host must support **remote/HTTP** MCP (Cursor and most current agents do)
 - `GOOGLE_API_KEY` in the agent host environment for `gcp-docs` (see `.env.example`)
-- Red Hat account (SSO) for `red-hat-documentation` on first tool use
 - Python 3.10+ on PATH for `sonarqube` (`run.sh` creates the venv and installs `mcp==2.3.0`); `SONAR_HOST_URL` + `SONAR_TOKEN` (optional `SONAR_ORGANIZATION` on SonarCloud)
 
 ### 1. Terraform MCP (Go binary)
@@ -135,9 +134,9 @@ Official Google docs corpus MCP (includes `docs.cloud.google.com`, Firebase, etc
 
 Export `GOOGLE_API_KEY` where the IDE process can see it (launch Cursor from a shell that has it, or set a system env). Do **not** commit the key. Product MCPs (`compute.googleapis.com/mcp`, GKE, etc.) are resource APIs — not wired here.
 
-### 6. Kubernetes docs MCP (remote — preferred, no `uvx`)
+### 6. Kubernetes docs MCP (optional — not in root `mcp.json`)
 
-There is **no official Kubernetes project docs MCP**. Default here is a remote GitMCP over the official [`kubernetes/website`](https://github.com/kubernetes/website) repo (same source as kubernetes.io):
+There is **no official Kubernetes project docs MCP**. Add this remote GitMCP over [`kubernetes/website`](https://github.com/kubernetes/website) via `/mcp` when a session needs kubernetes.io:
 
 ```json
 "kubernetes-docs": {
@@ -148,15 +147,15 @@ There is **no official Kubernetes project docs MCP**. Default here is a remote G
 
 | Option | When to use | Config sketch |
 |--------|-------------|----------------|
-| **GitMCP remote** (default here) | No install; host supports HTTP MCP | `url: https://gitmcp.io/kubernetes/website` |
+| **GitMCP remote** (optional add) | No install; host supports HTTP MCP | `url: https://gitmcp.io/kubernetes/website` |
 | **Docker docs index** | Prefer dedicated FTS search over GitMCP | `docker run -i --rm martoc/mcp-kubernetes-documentation:latest` |
 | **`uvx` k8s-docs-mcp** | Want local BM25 + canonical YAML helpers | Pin a version: `uvx k8s-docs-mcp==<version>` |
 
 Do **not** confuse this with cluster API MCPs (`containers/kubernetes-mcp-server`, GKE MCP) — those need kubeconfig/cloud auth and can mutate clusters.
 
-### 7. Red Hat Documentation MCP (official remote)
+### 7. Red Hat Documentation MCP (optional — not in root `mcp.json`)
 
-Official Red Hat docs MCP. Tools: `redhat_docs_search`, `redhat_docs_fetch`. First use opens Red Hat SSO; session refreshes afterward.
+Official Red Hat docs MCP. Add via `/mcp` when a session needs it. Tools: `redhat_docs_search`, `redhat_docs_fetch`. First use opens Red Hat SSO.
 
 ```json
 "red-hat-documentation": {
@@ -197,6 +196,9 @@ Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claud
 - [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp-developer-reference) · endpoint `https://learn.microsoft.com/api/mcp`
 - [Google Developer Knowledge MCP](https://developers.google.com/knowledge/mcp) · endpoint `https://developerknowledge.googleapis.com/mcp`
 - SonarQube Web API (this plugin: `mcp-servers/sonarqube`, GET allowlist) · [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) (`mcp==2.3.0`)
+- Alignment / slice / TDD / grill / domain / research commands: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
+- Intensity ladder, blast-radius, `shortcut:` / closeout: adapted from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
+- Terraform / OpenTofu skill (`skills/terraform/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0)
 
 ## Validate & package
 
@@ -222,6 +224,8 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `/debug` vs `/triage` | `/debug` = local/app repro + regression test; `/triage` = stabilize live incident first |
 | `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
 | `/sonar` vs `/mcp` | `/sonar` = quality gate / scanner jobs; `/mcp` = wire connectors |
+| `/terraform` vs `/iac` | `/terraform` = HCL modules/tests/state; `/iac` = architecture ladder + intensity |
+| `/terraform` vs `/author-gha` | `/terraform` has no CI templates; pipeline YAML is **gha** |
 | `/debt` | Harvests `shortcut:` markers via **review** (not tdd) |
 
 ## Extend
@@ -250,3 +254,4 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `grilling` | `/grilling` (also used by `/grill`) |
 | `domain` | `/domain` |
 | `sonar` | `/sonar` |
+| `terraform` | `/terraform` |

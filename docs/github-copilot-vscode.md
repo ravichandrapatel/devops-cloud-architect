@@ -54,12 +54,13 @@ VS Code discovers `~/.copilot/installed-plugins/`.
 | This package | Copilot VS Code |
 |--------------|-----------------|
 | `skills/<name>/SKILL.md` | Skills. Shown in **Configure Skills** and as `/<name>`. |
-| `mcp.json` | MCP servers (`terraform`, docs remotes, plus GET-only `sonarqube`). |
+| `mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, GET-only `sonarqube`. |
 | `com.github.copilot/commands/*.md` | Slash commands (`/architect`, `/sonar`, …), **generated** from `commands/`. |
-| `com.github.copilot/agents/researcher.agent.md` | Custom agent **researcher** (read/search), **generated** from `agents/researcher.md`. |
+| `com.github.copilot/agents/researcher.agent.md` | Custom agent **researcher** (read/search, no sonarqube), **generated** from `agents/researcher.md`. |
+| `com.github.copilot/agents/sonar-triage.agent.md` | Custom agent **sonar-triage** (`sonarqube/*` + read/search), **generated** from `agents/sonar-triage.md`. |
 | `com.github.copilot/hooks/hooks.json` | Post-tool GHA lint, **generated** from `hooks/hooks.json` with `${PLUGIN_ROOT}`. |
 | `commands/*.md` | Source of truth. Cursor/Claude/Codex load these; Copilot does not. |
-| `agents/researcher.md` | Source of truth for Cursor/Claude/Codex. |
+| `agents/*.md` | Source of truth for Cursor/Claude/Codex subagents. |
 | `.mcp.json` | **Not loaded** by Copilot. Cursor/Claude/Codex. Same servers as `mcp.json`. |
 
 Confirm: Customizations → **Plugins** → `devops-cloud-architect` enabled → open a skill. Start a **new** Copilot chat and type `/` — you should see skill names such as `/iac`, `/domain`, `/gha`.
@@ -84,6 +85,7 @@ Skills load as `/<skill-name>`. Copilot also loads slash commands from `com.gith
 | Primary-source research | `/research` | `/research` |
 | Stress-test a plan | `/grilling` | `/grilling` |
 | Quality gate / scanner jobs | `/sonar` | `/sonar` |
+| Terraform / OpenTofu HCL | `/terraform` | `/terraform` (CI YAML is `/author-gha`) |
 
 Natural language also works if the skill `description` matches, for example: “Triage this cluster outage using the triage skill.”
 
@@ -91,24 +93,24 @@ Boundaries still apply: `/grill` (shape) vs `/grilling`; `/debug` (tdd) vs `/tri
 
 ## 5. Copilot commands and researcher (this plugin)
 
-After installing a packaged or `--stage`d tree, a new Copilot chat should offer `/architect`, `/sonar`, and the **researcher** agent in the agent picker.
+After installing a packaged or `--stage`d tree, a new Copilot chat should offer `/architect`, `/sonar`, **researcher** (docs only), and **sonar-triage** (`sonarqube/*`) in the agent picker.
 
-Edit `commands/<name>.md` or `agents/researcher.md`, then `./scripts/package.sh --stage` (in-place) or `--target copilot` (zip). Do not edit `com.github.copilot/` by hand.
+Edit `commands/<name>.md` or `agents/*.md`, then `./scripts/package.sh --stage` (in-place) or `--target copilot` (zip). Do not edit `com.github.copilot/` by hand.
 
 **Local harness (deprecated):** `.github/prompts/*.prompt.md` is Local-only and will be removed in February 2027. Use Copilot harness + this plugin.
 
 ## 6. MCP in VS Code
 
-After the plugin is enabled, servers from `mcp.json` appear in the MCP list. Terraform still needs `terraform-mcp-server` on `PATH` (see README). Red Hat docs MCP uses SSO on first tool call.
+After the plugin is enabled, servers from `mcp.json` appear in the MCP list. Terraform still needs `terraform-mcp-server` on `PATH` (see README). Kubernetes GitMCP and Red Hat docs are not in the default plugin `mcp.json`.
 
 You can also copy `mcpServers` from `mcp.json` into user/workspace MCP settings if you are not installing the plugin. `sonarqube` is the GET-only analysis server under `mcp-servers/sonarqube/`; do not add another in-plugin MCP. Set `SONAR_HOST_URL` / `SONAR_TOKEN` in the Copilot host env — do not commit tokens.
 
 ## 7. Verify
 
 1. Plugins page: `devops-cloud-architect` listed and enabled for Copilot + this workspace.
-2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `sonar`, … (12 skills).
-3. New Copilot chat: `/iac`, `/domain`, and `/architect` appear under `/`. Researcher is in the agent picker.
-4. MCP list shows the docs servers plus `sonarqube`; `gcp-docs` only if the API key is a real header/env Copilot will send.
+2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `sonar`, `terraform`, … (13 skills).
+3. New Copilot chat: `/iac`, `/domain`, and `/architect` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
+4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
 5. Edit a workflow YAML and confirm the GHA hook script can run (`python3`, `skills/gha/scripts/check_gha.py`).
 
 If the plugin is missing: `chat.plugins.enabled`, Copilot harness, `plugin.json` `name` is kebab-case `devops-cloud-architect`, and you installed the **plugin root** (not `skills/` alone).

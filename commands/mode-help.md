@@ -39,6 +39,8 @@ this plugin.
 | `/debug` vs `/triage` | App/repro fix vs live incident stabilize-first |
 | `/gh-audit` vs `/review-gha` | Audit/run logs vs workflow YAML lint |
 | `/sonar` vs `/mcp` | Quality gate / scanner jobs vs wiring connectors |
+| `/terraform` vs `/iac` | HCL modules/tests/state vs architecture ladder |
+| `/terraform` vs `/author-gha` | No CI templates in terraform; pipeline YAML is gha |
 
 ## Default level
 

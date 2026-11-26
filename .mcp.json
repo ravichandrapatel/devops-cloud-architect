@@ -24,14 +24,6 @@
         "X-Goog-Api-Key": "${env:GOOGLE_API_KEY}"
       }
     },
-    "kubernetes-docs": {
-      "type": "http",
-      "url": "https://gitmcp.io/kubernetes/website"
-    },
-    "red-hat-documentation": {
-      "type": "streamable-http",
-      "url": "https://docs-mcp.api.redhat.com/mcp"
-    },
     "sonarqube": {
       "type": "stdio",
       "command": "bash",

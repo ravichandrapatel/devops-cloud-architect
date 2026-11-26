@@ -15,8 +15,8 @@ Before writing a custom MCP server, check existing official or vetted servers in
   - **Microsoft Learn MCP (remote):** `https://learn.microsoft.com/api/mcp` (wired as `azure-docs`). Unauthenticated Azure/Microsoft docs. Not Azure resource MCP.
   - **Google Developer Knowledge MCP (remote):** `https://developerknowledge.googleapis.com/mcp` (wired as `gcp-docs`). Needs `GOOGLE_API_KEY` via `X-Goog-Api-Key`. Covers docs.cloud.google.com. Not Compute/GKE product MCPs.
   - **HashiCorp Terraform MCP:** Go binary `terraform-mcp-server` (wired as `terraform` with `--toolsets registry`). No TFE token for public registry docs.
-  - **Kubernetes docs (remote):** `https://gitmcp.io/kubernetes/website` (wired as `kubernetes-docs`). No official k8s.io docs MCP; this GitMCP targets `kubernetes/website`. Docker alt: `martoc/mcp-kubernetes-documentation`. Not a cluster API MCP.
-  - **Red Hat Documentation MCP (official remote):** `https://docs-mcp.api.redhat.com/mcp` (wired as `red-hat-documentation`, `streamable-http`). Red Hat SSO on first use; tools `redhat_docs_search` / `redhat_docs_fetch`.
+  - **Kubernetes docs (optional, not in root `mcp.json`):** `https://gitmcp.io/kubernetes/website`. Add via `/mcp` when needed. Not a cluster API MCP.
+  - **Red Hat Documentation MCP (optional, not in root `mcp.json`):** `https://docs-mcp.api.redhat.com/mcp`. SSO on first use. Add via `/mcp` when needed.
   - See README **MCP installation**. Prefer official MCP servers over scraping docs by hand.
 2. **Cloud Provider Control Planes (Scoped Read-Only Identity):**
    - **AWS API / Service MCP Servers (`awslabs/mcp`):** Run with `READ_OPERATIONS_ONLY` enabled and a dedicated read-only IAM role.

@@ -18,6 +18,8 @@ Playbook: [references/sonar.md](references/sonar.md).
 Use MCP server **`sonarqube`** only (`quality_gate_status`, `search_issues`,
 `search_hotspots`, `component_measures`, `scanner_jobs`, `find_project`,
 `list_branches`, `show_rule`). GET-only. Host is `SONAR_HOST_URL`.
+On Copilot, run as the **sonar-triage** agent (`sonarqube/*` + read/search).
+Do not dispatch **researcher** for quality gates.
 
 ## Boundaries
 

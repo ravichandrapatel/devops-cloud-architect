@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -115,9 +116,10 @@ def keep_source(path: Path, root: Path) -> bool:
 
 
 def copilot_agent_text(src: str) -> str:
-    text = src.replace("readonly: true", "tools: ['read', 'search']")
-    text = text.replace("`.mcp.json`", "`mcp.json`")
-    return text
+    text = src.replace("`.mcp.json`", "`mcp.json`")
+    if re.search(r"(?m)^tools:", text):
+        return re.sub(r"(?m)^readonly: true\n?", "", text)
+    return text.replace("readonly: true", "tools: ['read', 'search']")
 
 
 def copilot_hooks_from(cursor_hooks: dict) -> dict:
@@ -144,10 +146,11 @@ def write_copilot_namespace(root: Path, dest: Path) -> None:
 
     agents_dst = dest / "com.github.copilot" / "agents"
     agents_dst.mkdir(parents=True, exist_ok=True)
-    researcher = (root / "agents" / "researcher.md").read_text(encoding="utf-8")
-    (agents_dst / "researcher.agent.md").write_text(
-        copilot_agent_text(researcher), encoding="utf-8"
-    )
+    for src in sorted((root / "agents").glob("*.md")):
+        (agents_dst / f"{src.stem}.agent.md").write_text(
+            copilot_agent_text(src.read_text(encoding="utf-8")),
+            encoding="utf-8",
+        )
 
     hooks_src = json.loads((root / "hooks" / "hooks.json").read_text(encoding="utf-8"))
     hooks_dst = dest / "com.github.copilot" / "hooks"
@@ -238,13 +241,22 @@ def check_copilot_ns(root: Path, staged: Path) -> None:
         dest = staged / "com.github.copilot" / "commands" / src.name
         if dest.read_text(encoding="utf-8") != src.read_text(encoding="utf-8"):
             raise SystemExit(f"FAIL: generated {dest.name} does not match commands/{src.name}")
-    agent = (staged / "com.github.copilot" / "agents" / "researcher.agent.md").read_text(
+    researcher = (staged / "com.github.copilot" / "agents" / "researcher.agent.md").read_text(
         encoding="utf-8"
     )
-    if "tools: ['read', 'search']" not in agent:
+    if "tools: ['read', 'search']" not in researcher:
         raise SystemExit("FAIL: Copilot researcher agent missing tools frontmatter")
-    if "readonly: true" in agent:
+    if "readonly: true" in researcher:
         raise SystemExit("FAIL: Copilot researcher agent still has Cursor readonly frontmatter")
+    if "sonarqube" in researcher.lower():
+        raise SystemExit("FAIL: Copilot researcher agent must not mention sonarqube")
+    sonar = (staged / "com.github.copilot" / "agents" / "sonar-triage.agent.md").read_text(
+        encoding="utf-8"
+    )
+    if "sonarqube/*" not in sonar:
+        raise SystemExit("FAIL: Copilot sonar-triage agent missing sonarqube/* tools")
+    if "readonly: true" in sonar:
+        raise SystemExit("FAIL: Copilot sonar-triage still has Cursor readonly frontmatter")
     hooks = json.loads(
         (staged / "com.github.copilot" / "hooks" / "hooks.json").read_text(encoding="utf-8")
     )

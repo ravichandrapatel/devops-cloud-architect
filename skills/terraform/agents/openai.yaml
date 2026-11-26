@@ -1,0 +1,6 @@
+interface:
+  display_name: "Terraform & OpenTofu"
+  short_description: "Modules, tests, state, scans — not CI YAML"
+  default_prompt: "Use $terraform for Terraform/OpenTofu modules, tests, and state. Not /author-gha. Not /iac intensity."
+policy:
+  allow_implicit_invocation: true

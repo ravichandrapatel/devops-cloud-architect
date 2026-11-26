@@ -1,12 +1,11 @@
 ---
 name: iac
 description: >-
-  Cloud/platform architecture, vertical infra slicing, Terraform / Terragrunt /
-  Helm / GitOps with shift-left verification. Intensity modes lite|full|ultra,
-  pre-flight blast-radius map, Infrastructure Simplicity Ladder, non-negotiable
-  infra guardrails, mandatory risk closeout. Use for /iac, /architect, /mode,
-  /lite, /full, /ultra, or when designing AWS, GCP, Azure, or Kubernetes
-  infrastructure.
+  Multi-stack layout, cell blueprints, state isolation boundaries, blast-radius
+  analysis, dependency graphs, and environment promotion across cloud
+  infrastructure. Intensity lite|full|ultra. Use for /iac, /architect, /mode,
+  /lite, /full, /ultra. Not .tf module implementation, terraform test, or
+  state-file surgery (/terraform).
 permissions:
   - file_read
   - file_write
@@ -18,7 +17,7 @@ permissions:
 Platform design and IaC execution. Deep playbook:
 [references/iac.md](references/iac.md).
 
-Load **gha** when authoring or reviewing CI workflows.
+Load **terraform** for Terraform/OpenTofu modules, tests, and state. Load **gha** when authoring or reviewing CI workflows (this plugin does not ship Terraform CI/CD templates).
 
 ## Intensity modes
 

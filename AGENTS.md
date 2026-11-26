@@ -28,5 +28,7 @@ Do not commit `dist/`, `.venv/`, or generated `com.github.copilot/`. Do not comm
 ## Boundaries
 
 - SonarQube MCP is GET-only (`mcp-servers/sonarqube`). Do not add write APIs or `/api/system`.
+- Copilot **researcher** is docs-only; quality gates use **sonar-triage** (`sonarqube/*`).
+- Terraform skill omits upstream CI/CD templates; pipeline YAML stays in **gha**.
 - Do not read or print secrets.
 - Do not push unless the user explicitly approves the push.
