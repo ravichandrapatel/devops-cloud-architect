@@ -1530,42 +1530,7 @@ terraform version
 
 **If no backup exists:**
 
-1. **Recreate state from existing infrastructure:**
-
-```bash
-# List all resources to import
-# (You'll need to know what was managed)
-
-# Import resources one by one
-terraform import aws_vpc.main vpc-12345678
-terraform import aws_subnet.private[0] subnet-abcd1234
-terraform import aws_subnet.private[1] subnet-efgh5678
-# ... continue for all resources ...
-
-# Verify
-terraform plan  # Should eventually show no changes
-```
-
-2. **Use import blocks (Terraform 1.5+):**
-
-```hcl
-# import.tf
-import {
-  to = aws_vpc.main
-  id = "vpc-12345678"
-}
-
-import {
-  to = aws_subnet.private[0]
-  id = "subnet-abcd1234"
-}
-```
-
-```bash
-terraform plan -generate-config-out=generated.tf
-# Review generated.tf and merge with existing config
-terraform apply
-```
+1. **Recreate state from existing infrastructure:** follow [search-import.md](search-import.md) (`terraform query` on 1.14+, else `import` blocks). Do not start from CLI `terraform import` when those paths exist. Plan must be empty of replaces when done.
 
 ### Handling State Lock Stuck Issues
 

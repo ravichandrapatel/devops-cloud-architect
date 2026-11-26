@@ -3,7 +3,7 @@
 > **Part of:** [terraform](../SKILL.md)
 > **Purpose:** Detailed guides for Terraform/OpenTofu testing frameworks
 
-This document provides in-depth guidance on testing frameworks for Infrastructure as Code. For the decision matrix and high-level overview, see the [main skill file](../SKILL.md#testing-strategy).
+Owner for `terraform test`, mocks, and Terratest. Commands: [quick-reference.md](quick-reference.md). Scanners (Trivy/Checkov): [security-compliance.md](security-compliance.md). Pipeline YAML: **gha**.
 
 ---
 
@@ -36,7 +36,7 @@ This document provides in-depth guidance on testing frameworks for Infrastructur
 - **`terraform fmt`** - Code formatting consistency
 - **`terraform validate`** - Syntax and internal consistency
 - **`TFLint`** - Best practices, provider-specific rules
-- **`trivy` / `checkov`** - Security vulnerabilities
+- Security scanners: [security-compliance.md](security-compliance.md) — not restated here
 
 ### When to Use
 
@@ -53,15 +53,15 @@ Every commit, always. Zero cost, catches 40%+ of issues.
 - Validate variable combinations
 - Review before applying
 
-### In CI/CD
+### Plan artifact
 
 ```bash
 terraform init
 terraform plan -out=tfplan
-
-# Optionally: Convert plan to JSON and validate with tools
 terraform show -json tfplan | jq '.'
 ```
+
+Workflow YAML for that gate is **gha**, not this file.
 
 ### Limitations
 
@@ -83,30 +83,52 @@ terraform show -json tfplan | jq '.'
 
 ### Basic Structure
 
-> **Test discovery:** `terraform test` / `tofu test` load `*.tftest.hcl` from the module root plus one test directory (default `tests/`, not recursive). For `tests/unit/`, run `terraform test -test-directory=tests/unit`. `-filter=<path>` only matches files in those two locations.
+> **Test discovery:** `terraform test` / `tofu test` load `*.tftest.hcl` from the module root plus one test directory (default `tests/`, not recursive). For `tests/unit/`, run `terraform test -test-directory=tests/unit`.
+
+Name files `*_unit_test.tftest.hcl` (`command = plan`) and `*_integration_test.tftest.hcl` (`command = apply`) so CI can split them. **gha** owns the workflow YAML.
 
 ```hcl
-# tests/s3_bucket.tftest.hcl
-run "create_bucket" {
-  command = apply
-
-  assert {
-    condition     = aws_s3_bucket.main.bucket != ""
-    error_message = "S3 bucket name must be set"
-  }
+# tests/defaults_unit_test.tftest.hcl
+test {
+  parallel = true  # 1.9+; independent runs only
 }
 
-run "verify_encryption" {
-  command = apply  # `rule` is a set; use `one(...)` to extract the singleton
+variables {
+  environment = "test"
+}
 
+run "rejects_bad_environment" {
+  command = plan
+  variables {
+    environment = "nope"
+  }
+  expect_failures = [var.environment]
+}
+
+run "default_instance_type" {
+  command = plan
   assert {
-    condition     = one(aws_s3_bucket_server_side_encryption_configuration.main.rule).apply_server_side_encryption_by_default[0].sse_algorithm == "AES256"
-    error_message = "Bucket must use AES256 encryption"
+    condition     = aws_instance.web.instance_type == "t3.micro"
+    error_message = "default instance_type should be t3.micro"
   }
 }
 ```
 
-> Pattern applies identically on Azure/GCP; only provider/resource names change. See [Module Patterns: Cross-cloud resource map](module-patterns.md#cross-cloud-resource-map).
+```bash
+terraform test
+terraform test -filter=tests/defaults_unit_test.tftest.hcl
+terraform test -verbose
+terraform test -no-cleanup   # debug only; integration tests otherwise destroy in reverse run order
+```
+
+- `expect_failures` is how you test `validation` blocks. Happy-path-only suites are incomplete.
+- Later runs may read `run.setup.vpc_id` (apply the setup run first).
+- Shared apply state across runs: `state_key` (1.9+). Independent runs: `parallel = true` on the run or in `test {}`.
+- `module { source = "./modules/vpc" }` in a run: **local or registry only** — not git/HTTP.
+- `plan_options { mode = refresh-only }` / `target` / `replace` when you must constrain the plan.
+- Mock providers (1.7+): use with **`command = plan`**. Treat mocks as unit tests, not cloud coverage.
+
+Worked S3/lifecycle samples are under **Complete Test Examples** below. Pattern applies on Azure/GCP with different resource names ([cross-cloud map](module-patterns.md#cross-cloud-resource-map)).
 
 ### Critical: Validate Resource Schemas First
 
@@ -239,6 +261,14 @@ mock_provider "aws" {
       id  = "i-mock123"
       arn = "arn:aws:ec2:us-east-1:123456789:instance/i-mock123"
     }
+  }
+}
+
+run "plan_with_mocks" {
+  command = plan  # mocks are unit tests, not apply/integration
+  assert {
+    condition     = aws_instance.web.id == "i-mock123"
+    error_message = "mock id should surface at plan"
   }
 }
 ```
@@ -507,7 +537,9 @@ Common model mistakes when generating test code:
 - asserts computed values (ARNs, generated names, cloud-assigned IDs) in `command = plan` mode — must use `command = apply`
 - indexes set-type nested blocks with `[0]` — sets are unordered, use `for` expressions or `command = apply` to materialize
 - treats mocked-provider tests as integration coverage — mocks validate logic only, not provider behavior
-- forgets to exercise `validation` blocks with invalid inputs — only tests the happy path
+- forgets `expect_failures` on invalid inputs — only tests the happy path
+- points test `module.source` at git/HTTP — tests allow local and registry only
+- runs mock_provider tests with `command = apply` and calls them integration tests
 - skips idempotency (`terraform plan -detailed-exitcode` after apply) — the most common regression detector
 - asserts on Terraform syntax instead of module behavior (`terraform validate` already covers syntax)
 - runs expensive real-cloud integration tests on every commit instead of gating them behind main/scheduled

@@ -28,7 +28,7 @@ Display this card. One-shot: do **not** change mode, write files, or persist.
 | `/debug` vs `/triage` | Local/app repro vs stabilize live incident first |
 | `/review` vs `/review-gha` | Diff quality vs Actions YAML rules |
 | `/gh-audit` vs `/review-gha` | Audit/run logs vs workflow YAML |
-| `/terraform` vs `/iac` | `.tf` modules/tests/state vs layout / Helm / Kustomize / Argo CD |
+| `/terraform` vs `/iac` | `.tf` / query / Stacks vs Terragrunt / Helm / Kustomize / Argo CD |
 | `/terraform` vs `/author-gha` | No CI templates in terraform; pipeline YAML is **gha** |
 | `/python` vs `/tdd` | Coding standards vs red-green-refactor |
 | `/sonar` vs `/mcp` | Quality gate / scanner jobs vs wiring connectors |

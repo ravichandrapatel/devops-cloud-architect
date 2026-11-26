@@ -9,7 +9,8 @@ for f in SKILL.md agents/openai.yaml \
          references/testing-frameworks.md references/module-patterns.md \
          references/security-compliance.md references/state-management.md \
          references/code-patterns.md references/code-intelligence-lsp.md \
-         references/quick-reference.md; do
+         references/quick-reference.md references/search-import.md \
+         references/stacks.md; do
   if [[ ! -f "$SKILL/$f" ]]; then
     echo "FAIL: missing $SKILL/$f" >&2
     fail=1

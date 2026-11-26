@@ -29,7 +29,8 @@ Load **gha** for workflow YAML.
 | Argo CD Application / ApplicationSet / patterns (App of Apps, matrix, previews) | [argocd.md](references/argocd.md) |
 | Kubernetes / Flux / Argo / ecosystem CRD fields | MCP **flux-schema-catalog** (`get_schema`) |
 | Terragrunt HCL, flags, DAG, upgrades | MCP **terragrunt-docs** (`search_docs` / `lookup_reference` / `modernize`) |
-| `.tf` modules, tests, state surgery | **terraform** |
+| Terraform Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`) | **terraform** |
+| `.tf` modules, tests, query/import, state surgery | **terraform** |
 | Workflow YAML | **gha** |
 
 ## Intensity modes

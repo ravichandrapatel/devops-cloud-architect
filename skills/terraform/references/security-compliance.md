@@ -368,6 +368,16 @@ deny contains msg if {
 
 ## Secrets Management
 
+Priority when emitting secret material (Terraform **1.11+** for write-only / ephemeral **resources**):
+
+1. **Native manager on the resource** — e.g. `manage_master_user_password = true` (RDS). Preferred.
+2. **`ephemeral` resource + write-only argument** (`password_wo` / `*_wo` + `*_wo_version = 1`). Secret stays out of state.
+3. **Last resort** — regular resource / `sensitive = true` only when the runtime is &lt; 1.11 or the resource has no write-only / manager integration. `sensitive` masks display; it still writes state.
+
+Do not pair `password_wo` with `data.aws_secretsmanager_secret_version.secret_string` — that data source still persists the secret on refresh. Use an `ephemeral` read or inject from CI.
+
+Terraform Policy (`.policy.hcl`, Sentinel conversion, `tfpolicy`) is HashiCorp product policy, not Checkov. Point the user at [Terraform Policy](https://developer.hashicorp.com/terraform/language/policy) / `hashicorp/agent-skills` `terraform-policy`. Do not emit GitHub Actions for policy in this skill (**gha**).
+
 ### AWS Secrets Manager Pattern
 
 See the [data-source `secret_string` persistence caveat](#secret-string-state-caveat) above — both `random_password.result` and data-source reads of `secret_string` land in Terraform state. The recommended RDS pattern avoids both.
@@ -450,6 +460,8 @@ secrets/
 ---
 
 ## State File Security
+
+Locking, backends, and recovery: [state-management.md](state-management.md). This section is encryption and IAM of the state store only.
 
 ### Encrypt State at Rest
 

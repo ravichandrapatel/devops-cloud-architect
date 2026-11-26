@@ -1,10 +1,11 @@
 ---
 name: terraform
 description: >-
-  Write or refactor Terraform / OpenTofu .tf modules, HCL style, terraform
-  test, moved/import/removed blocks, state lock and corruption recovery, and
-  provider upgrades. Use for /terraform. Not multi-stack layout, blast-radius,
-  or environment promotion (/iac). Not CI workflow YAML (/author-gha).
+  Write or refactor Terraform / OpenTofu .tf modules, HashiCorp HCL style,
+  terraform test, moved/import/removed, terraform query (1.14+), Terraform
+  Stacks (.tfcomponent.hcl), state lock/recovery, and provider upgrades. Use
+  for /terraform. Not Terragrunt live layout (/iac + terragrunt-docs). Not CI
+  workflow YAML (/author-gha).
 permissions:
   - file_read
   - file_write
@@ -13,14 +14,14 @@ permissions:
 
 # Terraform & OpenTofu
 
-Diagnose-first HCL. Load only the matching reference. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **iac** + MCP **`terragrunt-docs`**.
+Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.com/terraform/language/style). Load only the matching reference. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **iac** + MCP **`terragrunt-docs`**.
 
 ## Boundaries
 
 | Need | Skill |
 |------|--------|
-| `.tf` modules, tests, state surgery | **this skill** (`/terraform`) |
-| Multi-stack layout, blast-radius, Terragrunt/cells | **iac** + MCP **terragrunt-docs** |
+| `.tf` modules, tests, query/import, Stacks | **this skill** (`/terraform`) |
+| Terragrunt live/catalog, blast-radius, cells | **iac** + MCP **terragrunt-docs** |
 | Workflow YAML | **gha** |
 | Quality gate of scanned code | `/sonar` |
 
@@ -38,18 +39,22 @@ Never apply production without a reviewed plan. Never `destroy` without `plan -d
 
 1. Capture runtime, providers, backend.
 2. Diagnose; load one reference.
-3. Propose HCL / `moved` / `import` / `removed` — not CI YAML.
+3. Propose HCL / `moved` / `import` / `removed` / query lists — not CI YAML.
 4. Validate; emit the contract.
+
+Each topic has **one** owner. Other files point; they do not restate.
 
 ## Diagnose (load on demand)
 
 | Failure | Load |
 |---------|------|
-| Address churn, `count`/`for_each`, `moved` | [code-patterns.md](references/code-patterns.md) |
-| Secrets in state / tfvars | [security-compliance.md](references/security-compliance.md) |
+| Style, naming, file layout, `count`/`for_each`, `moved` | [code-patterns.md](references/code-patterns.md) |
+| Secrets in state / tfvars / `.policy.hcl` | [security-compliance.md](references/security-compliance.md) |
 | Lock, backend, recovery, destroy cascade | [state-management.md](references/state-management.md) |
-| Module layout, variables/outputs | [module-patterns.md](references/module-patterns.md) |
+| Module extract, variables/outputs, empty post-move plan | [module-patterns.md](references/module-patterns.md) |
 | `terraform test` / Terratest / mocks | [testing-frameworks.md](references/testing-frameworks.md) |
+| Unmanaged resources, `terraform query`, bulk import | [search-import.md](references/search-import.md) |
+| `.tfcomponent.hcl` / `.tfdeploy.hcl` Stacks | [stacks.md](references/stacks.md) |
 | Rename via LSP vs `moved` | [code-intelligence-lsp.md](references/code-intelligence-lsp.md) |
 | Cheat sheet | [quick-reference.md](references/quick-reference.md) |
 | Pipeline YAML / plan artifact in CI | **gha** |
@@ -62,7 +67,7 @@ Never apply production without a reviewed plan. Never `destroy` without `plan -d
 
 | Command | Focus |
 |---------|--------|
-| `/terraform` | Modules, tests, state (not CI YAML) |
+| `/terraform` | Modules, tests, query/import, Stacks (not CI YAML) |
 
 ## Validation
 

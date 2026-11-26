@@ -20,22 +20,52 @@ This document provides detailed code patterns, structure guidelines, and modern 
 
 ## Block Ordering & Structure
 
-### Resource Block Structure
+Follow [HashiCorp Terraform Style Guide](https://developer.hashicorp.com/terraform/language/style): two spaces, no tabs, align `=` on consecutive arguments, lowercase_underscore names, singular resource labels.
 
-**Strict argument ordering:**
+### File names (new modules)
 
-1. `count` or `for_each` FIRST (blank line after)
-2. Other arguments (alphabetical or logical grouping)
-3. `tags` as last real argument
-4. `depends_on` after tags (if needed)
-5. `lifecycle` at the very end (if needed)
+| File | Purpose |
+|------|---------|
+| `terraform.tf` | `required_version` + `required_providers` |
+| `providers.tf` | `provider` blocks (`default_tags`, aliases) |
+| `main.tf` | Resources and data sources (data first) |
+| `variables.tf` | Inputs, alphabetical |
+| `outputs.tf` | Outputs, alphabetical |
+| `locals.tf` | Locals |
+
+`versions.tf` is a community alias for `terraform.tf`. Keep it if the repo already uses it; do not rename without `moved`-free, docs-only churn.
+
+### Resource labels
+
+- Lowercase underscores; **singular** nouns; do not repeat the resource type in the label.
+- New code: descriptive name, or **`main`** when only one instance exists and a specific noun adds nothing.
+- Existing terraform-aws-modules / in-repo modules that already use **`this`**: keep `this` (changing it needs `moved`). Do not rewrite labels for style alone.
 
 ```hcl
-# ✅ GOOD - Correct ordering
-resource "aws_nat_gateway" "this" {
+# ✅ new code
+resource "aws_vpc" "main" {}
+resource "aws_instance" "web_api" {}
+
+# ❌
+resource "aws_instance" "web_apis" {}
+resource "aws_instance" "webAPI-aws-instance" {}
+```
+
+### Resource Block Structure
+
+HashiCorp order inside a resource:
+
+1. Meta-arguments first (`count` / `for_each`, `provider`, `depends_on`) — blank line after
+2. Resource arguments (align equals; `tags` last among arguments)
+3. Nested blocks
+4. `lifecycle` last
+
+```hcl
+# ✅ GOOD - HashiCorp order
+resource "aws_nat_gateway" "main" {
   count = var.create_nat_gateway ? 1 : 0
 
-  allocation_id = aws_eip.this[0].id
+  allocation_id = aws_eip.main[0].id
   subnet_id     = aws_subnet.public[0].id
 
   tags = {
@@ -43,30 +73,26 @@ resource "aws_nat_gateway" "this" {
     Environment = var.environment
   }
 
-  depends_on = [aws_internet_gateway.this]
-
   lifecycle {
     create_before_destroy = true
   }
 }
 
-# ❌ BAD - Wrong ordering
-resource "aws_nat_gateway" "this" {
-  allocation_id = aws_eip.this[0].id
-
-  tags = { Name = "nat" }
-
-  count = var.create_nat_gateway ? 1 : 0  # Should be first
-
-  subnet_id = aws_subnet.public[0].id
+# ❌ BAD
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.main[0].id
+  tags          = { Name = "nat" }
+  count         = var.create_nat_gateway ? 1 : 0  # meta-argument must be first
 
   lifecycle {
     create_before_destroy = true
   }
 
-  depends_on = [aws_internet_gateway.this]  # Should be after tags
+  depends_on = [aws_internet_gateway.main]  # meta-argument, not after lifecycle
 }
 ```
+
+Put `depends_on` with the other meta-arguments at the top when it is required. Prefer implicit dependencies over `depends_on`.
 
 > Pattern applies identically on Azure/GCP; for resource equivalents see [Module Patterns: Cross-cloud resource map](module-patterns.md#cross-cloud-resource-map).
 
@@ -395,6 +421,11 @@ Before emitting a feature, verify the runtime floor. Each feature here is also a
 | S3 native lock-file | 1.10+ | recommends DynamoDB lock table even on 1.10+ |
 | `ephemeral` values | 1.10+ | treats as interchangeable with `sensitive`; ephemeral values are scrubbed from state, `sensitive` only masks display |
 | `write_only` arguments | 1.11+ | uses `sensitive = true` and assumes state is safe |
+| `ephemeral` **resources** | 1.11+ | confuses with 1.10 ephemeral *values*; generate `ephemeral "..."` only on 1.11+ |
+| identity `import` | 1.12+ | uses CLI `terraform import` or a single `id` when identity attrs exist |
+| Terraform Stacks | 1.13+ | emits `.tfcomponent.hcl` for Terragrunt, or ordinary `.tf` for Stacks |
+| `terraform query` / `list` | 1.14+ | writes `.tfquery.hcl` on older Terraform or OpenTofu |
+| `test { parallel }` / `state_key` / run `parallel` | 1.9+ | sequential apply tests that share state without `state_key` |
 
 If target runtime is below a feature floor, emit the pre-floor fallback explicitly instead of silently downgrading.
 
@@ -590,68 +621,16 @@ Four mechanisms look similar and are routinely confused. Only three actually gat
 | `postcondition` (in `lifecycle`) | after apply | the resource's own computed attrs | yes |
 | `check` block (1.5+) | every plan + apply | anything | **NO — advisory only, warnings not errors** |
 
-### Write-Only Arguments (Terraform 1.11+)
+### Write-only, ephemeral, `sensitive` (language floors)
 
-**Always use write-only arguments or external secret management.** A common LLM mistake is to mark a variable `sensitive = true` and assume the value is kept out of state — it is not. `sensitive` only masks display; write-only arguments (or external secret lookups at runtime) are what actually keep material out of state. Verify on 1.11+: prefer `*_wo` arguments for credentials; on older runtimes, source secrets from a secret manager and never store them in variables or tfvars.
-
-```hcl
-# ✅ GOOD - External secret with write-only argument
-data "aws_secretsmanager_secret" "db_password" {
-  name = "prod-database-password"
-}
-
-data "aws_secretsmanager_secret_version" "db_password" {
-  secret_id = data.aws_secretsmanager_secret.db_password.id
-}
-
-resource "aws_db_instance" "this" {
-  engine         = "mysql"
-  instance_class = "db.t3.micro"
-  username       = "admin"
-
-  # password_wo keeps the resource argument out of state (1.11+),
-  # but the data source still reads secret_string into state on refresh.
-  # For true state exclusion: use ephemeral (1.10+), manage_master_user_password,
-  # or inject via CI env var outside Terraform.
-  password_wo         = data.aws_secretsmanager_secret_version.db_password.secret_string
-  password_wo_version = 1 # required with password_wo; increment to rotate
-}
-
-# ❌ BAD - Secret ends up in state file
-resource "random_password" "db" {
-  length = 16
-}
-
-resource "aws_db_instance" "this" {
-  password = random_password.db.result  # Stored in state!
-}
-
-# ❌ BAD - Variable secret stored in state
-resource "aws_db_instance" "this" {
-  password = var.db_password  # Ends up in state file
-}
-```
-
-### nonsensitive() and ephemeral (Terraform 0.15+ / 1.10+)
+HCL recipes: [security-compliance.md](security-compliance.md#secrets-management).
 
 | Goal | Use | Tradeoff |
 |------|-----|----------|
-| derived non-secret incorrectly inferred as sensitive | `nonsensitive()` (0.15+) | only safe when provably not secret; value enters plan |
-| short-lived credential that must never persist | `ephemeral` (1.10+) | never in state or plan; provider/resource must support it |
-| value must persist but not display | `sensitive = true` | still in state; masks terminal only |
-
-```hcl
-# ✅ GOOD - ephemeral keeps short-lived creds out of state (1.10+)
-# requires random provider >= 3.7.0
-ephemeral "random_password" "session" {
-  length = 32
-}
-
-# ❌ BAD - unwrapping a real secret to silence a warning
-output "db_endpoint" {
-  value = nonsensitive(aws_db_instance.this.password)
-}
-```
+| derived non-secret wrongly marked sensitive | `nonsensitive()` (0.15+) | leaks into plan if the value is actually secret |
+| short-lived cred that must never persist | ephemeral **values** 1.10+ / **resources** 1.11+ | provider must support it |
+| persist but hide in UI | `sensitive = true` | **still in state** |
+| keep a resource argument out of state | `*_wo` (1.11+) | do not pair with `data … secret_string` |
 
 ### Dynamic Blocks — Iterator Shadowing + Set Ordering
 
@@ -932,59 +911,9 @@ variable "config" {
 }
 ```
 
-### Secrets Remediation
+### Secrets during a refactor
 
-Move secret material out of state into external secret management. Canonical depth lives in [security-compliance.md](security-compliance.md) — patterns below are the minimum refactor shape.
-
-❌ BAD — both shapes land the secret in state:
-
-```hcl
-# random_password.result lives in state
-resource "random_password" "db" {
-  length  = 16
-  special = true
-}
-resource "aws_db_instance" "this" {
-  password = random_password.db.result
-}
-
-# var + sensitive = true still writes to state (sensitive only masks display)
-variable "db_password" {
-  type      = string
-  sensitive = true
-}
-resource "aws_db_instance" "this" {
-  password = var.db_password
-}
-```
-
-✅ GOOD — 1.11+ write-only argument, secret created outside Terraform:
-
-```hcl
-data "aws_secretsmanager_secret_version" "db_password" {
-  secret_id = "prod-database-password"
-}
-
-resource "aws_db_instance" "this" {
-  engine         = "mysql"
-  instance_class = "db.t3.micro"
-  username       = "admin"
-  # password_wo: resource argument stays out of state (1.11+).
-  # Data source still reads secret_string into state on refresh.
-  # For true state exclusion: ephemeral (1.10+), manage_master_user_password, or CI env var.
-  password_wo         = data.aws_secretsmanager_secret_version.db_password.secret_string
-  password_wo_version = 1 # required with password_wo; increment to rotate
-}
-```
-
-Pre-1.11 fallback: use the same data source without `password_wo`; rotation must happen outside Terraform.
-
-**Migration steps:**
-
-1. Create secret in AWS Secrets Manager outside Terraform
-2. Replace `random_password` / variable with `data "aws_secretsmanager_secret_version"`
-3. On 1.11+: use `password_wo`
-4. Apply, then `terraform state pull | jq -e --arg s "$KNOWN_SECRET" '[.. | strings | select(contains($s))] | length == 0'` must exit 0 (`terraform show` prints `(sensitive value)` while state holds the plaintext; `grep` misses JSON-escaped values)
+Do not paste secret HCL here. Follow [security-compliance.md](security-compliance.md#secrets-management), then `moved` as needed in this file.
 
 ---
 
@@ -1061,6 +990,9 @@ Common model mistakes when generating HCL. Correct these before returning code:
 - emits hardcoded cloud IDs/ARNs (`vpc-0abc...`, pattern-matched `arn:aws:iam::` patterns) from training data instead of using data sources or input variables
 - pairs `password_wo` with `aws_secretsmanager_secret_version` — the data source still reads `secret_string` into state on refresh. Use `ephemeral` (1.10+) or CI-injected env var.
 - iterates `dynamic` blocks over `toset(...)` of maps/objects — the set's undefined ordering causes non-deterministic block ordering in the plan diff; sort the list or use a map keyed by a stable field
+- uses `this` as the default resource label in **new** HashiCorp-style code — use a descriptive singular name or `main`; keep `this` only to match existing modules
+- puts `depends_on` after `lifecycle` or after `tags` — meta-arguments go first
+- recommends `terraform query` below 1.14 or on a provider with no list schema
 
 ---
 

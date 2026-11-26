@@ -244,7 +244,7 @@ Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claud
 - SonarQube Web API (this plugin: `mcp-servers/sonarqube`, GET allowlist) · [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) (`mcp==2.3.0`)
 - Alignment / slice / TDD / grill / domain / research commands: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
 - Intensity ladder, blast-radius, `shortcut:` / closeout: adapted from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
-- Terraform / OpenTofu skill (`skills/terraform/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0)
+- Terraform / OpenTofu skill (`skills/terraform/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0); HashiCorp style, query/import, test, and Stacks practices aligned with [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills) (MPL-2.0, not vendored) and [Terraform style](https://developer.hashicorp.com/terraform/language/style)
 - Python coding standards (`skills/python/`, coding-standards only — not tooling/testing/data-science/web-application): adapted from [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices) (MIT)
 
 ## Validate & package
@@ -282,7 +282,7 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `/debug` vs `/triage` | `/debug` = local/app repro + regression test; `/triage` = stabilize live incident first |
 | `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
 | `/sonar` vs `/mcp` | `/sonar` = quality gate / scanner jobs; `/mcp` = wire connectors |
-| `/terraform` vs `/iac` | `/terraform` = HCL modules/tests/state; `/iac` = layout, Helm, Kustomize, Argo CD |
+| `/terraform` vs `/iac` | `/terraform` = HCL, query/import, Stacks; `/iac` = Terragrunt, Helm, Kustomize, Argo CD |
 | `/terraform` vs `/author-gha` | `/terraform` has no CI templates; pipeline YAML is **gha** |
 | `/python` vs `/tdd` | `/python` = coding standards; `/tdd` = red-green-refactor |
 | `/debt` | Harvests `shortcut:` markers via **review** (not tdd) |

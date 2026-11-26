@@ -16,7 +16,7 @@ This document provides detailed guidance on creating reusable, maintainable Terr
 5. [Output Best Practices](#output-best-practices)
 6. [Common Patterns](#common-patterns)
 7. [Anti-patterns to Avoid](#anti-patterns-to-avoid)
-8. [Testing Philosophy & Patterns](#testing-philosophy--patterns)
+8. [Module Testing — Pointer](#module-testing--pointer)
 
 ---
 
@@ -139,24 +139,16 @@ Question 3: Is it a focused group of related resources?
 
 ### File Organization Standards
 
-**Required files in all modules:**
-```
-main.tf        # Resource definitions, module calls, data sources
-variables.tf   # Input variable declarations
-outputs.tf     # Output value declarations
-versions.tf    # Provider and Terraform version constraints
-README.md      # Usage documentation
-```
+HCL file names (`terraform.tf` vs `versions.tf`, `providers.tf`, label `main`): [code-patterns.md](code-patterns.md#file-names-new-modules).
 
-**Conditional files:**
-```
-terraform.tfvars  # ONLY at composition level (NEVER in modules)
-locals.tf         # For complex local value calculations
-data.tf           # Optional: Data sources (if main.tf gets large)
-backend.tf        # ONLY at composition level (remote state config)
-```
+Reusable modules: **no** `provider` configuration blocks (only `required_providers` + `configuration_aliases`). Composition-only files:
 
-Required structure for Terraform Registry publishing; keeps navigation consistent across modules.
+```
+terraform.tfvars  # NEVER in reusable modules
+backend.tf        # remote state; see state-management.md
+examples/         # minimal + complete
+tests/            # *.tftest.hcl — see testing-frameworks.md
+```
 
 ---
 
@@ -186,21 +178,7 @@ environments/prod/
 
 ### 2. Always Use Remote State
 
-- ❌ local `terraform.tfstate` — no locking, no backup, no team access
-- ✅ remote backend — locking, versioning, encryption, audit log
-
-```hcl
-terraform {
-  backend "s3" {
-    bucket       = "my-terraform-state"
-    key          = "prod/networking/terraform.tfstate"
-    region       = "us-east-1"
-    encrypt      = true
-    use_lockfile = true   # Terraform 1.10+; native S3 locking
-    # Pre-1.10 runtime: use dynamodb_table = "terraform-locks" instead
-  }
-}
-```
+Backend blocks, locking, and recovery: [state-management.md](state-management.md). Never local state for teams or production.
 
 ### 3. Use terraform_remote_state Sparingly — Only at True Ownership Boundaries
 
@@ -358,31 +336,15 @@ module "rds" {
 
 ```
 my-module/
-├── README.md                # Usage documentation
-├── LICENSE                  # MIT or Apache 2.0 (for public modules)
-├── .pre-commit-config.yaml  # Pre-commit hooks configuration
-├── main.tf                  # Primary resources
-├── variables.tf             # Input variables with descriptions
-├── outputs.tf               # Output values
-├── versions.tf              # Provider version constraints
-├── examples/
-│   ├── simple/              # Minimal working example
-│   └── complete/            # Full-featured example
-└── tests/                   # Test files
-    └── module_test.tftest.hcl  # Or .go
+├── README.md
+├── LICENSE                  # public modules only
+├── terraform.tf             # or existing versions.tf — see code-patterns.md
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── examples/simple|complete/
+└── tests/*.tftest.hcl
 ```
-
-### File Role
-
-- `README.md` — module purpose, first file users see
-- `LICENSE` — legal terms for public modules (MIT or Apache 2.0)
-- `.pre-commit-config.yaml` — automated validation before commits
-- `main.tf` — primary resources, keep focused
-- `variables.tf` — all inputs, with descriptions
-- `outputs.tf` — all outputs, with descriptions
-- `versions.tf` — pinned provider versions
-- `examples/` — docs + test fixtures
-- `tests/` — automated tests
 
 ### License Files
 
@@ -417,54 +379,13 @@ Document the chosen runtime in the module README:
 
 ## Variable Best Practices
 
-### Complete Example
+Block order, `optional()`, `nullable`: [code-patterns.md](code-patterns.md#variable-definition-structure). Secrets: [security-compliance.md](security-compliance.md#secrets-management) — do not add `sensitive = true` module inputs and call them safe.
 
-```hcl
-variable "instance_type" {
-  description = "EC2 instance type for the application server"
-  type        = string
-  default     = "t3.micro"
+Module contract:
 
-  validation {
-    condition     = contains(["t3.micro", "t3.small", "t3.medium"], var.instance_type)
-    error_message = "Instance type must be t3.micro, t3.small, or t3.medium."
-  }
-}
-
-variable "tags" {
-  description = "Tags to apply to all resources"
-  type        = map(string)
-  default     = {}
-}
-
-variable "enable_monitoring" {
-  description = "Enable CloudWatch detailed monitoring"
-  type        = bool
-  default     = true
-}
-```
-
-### Key Principles
-
-- ✅ **Always include `description`** - Helps users understand the variable
-- ✅ **Use explicit `type` constraints** - Catches errors early
-- ✅ **Provide sensible `default` values** - Where appropriate
-- ✅ **Add `validation` blocks** - For complex constraints
-- ✅ **Use `sensitive = true`** - For secrets (Terraform 0.14+)
-
-### Variable Naming
-
-```text
-# ✅ Good: Context-specific
-var.vpc_cidr_block          # Not just "cidr"
-var.database_instance_class # Not just "instance_class"
-var.application_port        # Not just "port"
-
-# ❌ Bad: Generic names
-var.name
-var.type
-var.value
-```
+- Every input has `type` + `description`; prefer typed `object({ optional() })` over `map(any)`
+- Context-specific names (`vpc_cidr_block`, not `cidr`)
+- Reject invalid inputs with `validation` (and `expect_failures` in tests)
 
 ### Provider Requirements and Alias Passing
 
@@ -475,7 +396,7 @@ var.value
 Child module — declare aliases in `versions.tf`, bind per resource:
 
 ```hcl
-# modules/replicated-s3/versions.tf
+# modules/replicated-s3/terraform.tf  # or existing versions.tf
 terraform {
   required_providers {
     aws = {
@@ -519,41 +440,11 @@ module "bucket" {
 
 ## Output Best Practices
 
-### Complete Example
+Naming `{name}_{type}_{attribute}`: [code-patterns.md](code-patterns.md#output-structure).
 
-```hcl
-output "instance_id" {
-  description = "ID of the created EC2 instance"
-  value       = aws_instance.this.id
-}
-
-output "instance_arn" {
-  description = "ARN of the created EC2 instance"
-  value       = aws_instance.this.arn
-}
-
-output "private_ip" {
-  description = "Private IP address of the instance"
-  value       = aws_instance.this.private_ip
-  sensitive   = false  # Explicitly document sensitivity
-}
-
-output "connection_info" {
-  description = "Connection information for the instance"
-  value = {
-    id         = aws_instance.this.id
-    private_ip = aws_instance.this.private_ip
-    public_dns = aws_instance.this.public_dns
-  }
-}
-```
-
-### Key Principles
-
-- ✅ **Always include `description`** - Explain what the output is for
-- ✅ **Mark sensitive outputs** - Use `sensitive = true`
-- ✅ **Return objects for related values** - Groups logically related data
-- ✅ **Document intended use** - What should consumers do with this?
+- Every output has `description`
+- Export a **stable subset**, not the whole resource object
+- `sensitive = true` on outputs that display secrets — it still does not keep them out of state (see security-compliance)
 
 ---
 
@@ -745,6 +636,7 @@ Before publishing or handing off a reusable module:
 - [ ] `pre-commit-terraform` hooks configured (`terraform_fmt`, `terraform_validate`, `terraform_tflint`, `terraform_docs`), pinned to a specific `rev`
 - [ ] `LICENSE` present for public modules (MIT or Apache-2.0)
 - [ ] `.gitignore` excludes `.terraform/`, `*.tfstate*`, `*.tfvars`, override files, and editor artifacts
+- [ ] After extract-to-module, `moved` is in the **parent**; `terraform state list` was the address source; post-move `plan` is empty
 
 ---
 
@@ -771,6 +663,7 @@ Common model mistakes to correct when generating or reviewing modules:
 - reaches for `terraform_remote_state` inside a single team's stack instead of wiring via module outputs
 - floats module sources (no `version` pin) in consumer code
 - pushes environment-specific policy (prod-only allowlists, region pins) into primitive/resource modules where it cannot be overridden
+- inspects raw `terraform.tfstate` / `state pull` to plan `moved` instead of `terraform state list` and `terraform show -json`
 - omits `configuration_aliases` in a multi-provider child module's `required_providers` — callers cannot pass aliased providers
 - drops the `providers = { aws = aws.region }` map from the module call on multi-region or multi-account deploys — resources land on the default provider
 
