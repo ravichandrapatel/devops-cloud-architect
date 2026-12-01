@@ -1,9 +1,10 @@
 ---
 name: tdd
 description: >-
-  Vertical TDD (red-green-refactor), application Simplicity Ladder, and
-  disciplined debugging. Use for /implement, /tdd, or when writing,
-  refactoring, or debugging application code with minimal diffs.
+  Vertical TDD (red-green-refactor) and application debugging with minimal
+  diffs. Use for /implement, /tdd, and /debug. Not infra layout or GitOps
+  (/gitops), not live incidents (/triage), and not the Python style catalog
+  (/python).
 permissions:
   - file_read
   - file_write
@@ -12,12 +13,12 @@ permissions:
 
 # TDD & simplicity
 
-Application implementation and debugging. Deep playbook:
-[references/tdd.md](references/tdd.md).
+Application implementation and debugging. Load
+[references/tdd.md](references/tdd.md) only. Do not open a second reference.
 
-## Aligned with iac
+## Aligned with gitops
 
-When the slice touches IaC, GitOps, or clusters, load **iac** for the Infrastructure Simplicity Ladder, blast-radius pre-flight, non-negotiable guardrails, and **mandatory risk closeout**. Application code uses this skill’s Simplicity Ladder; infra uses the ladder in **iac**.
+When the slice touches IaC, GitOps, or clusters, load **gitops** for the Infrastructure Simplicity Ladder, blast-radius pre-flight, non-negotiable guardrails, and **mandatory risk closeout**. Application code uses this skill’s Simplicity Ladder; infra uses the ladder in **gitops**.
 
 For shaping before implementation, load **shape**; for CI YAML load **gha**. When the code is Python, also load **python** (coding standards).
 

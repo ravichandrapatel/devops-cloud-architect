@@ -269,7 +269,7 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | Situation | Path |
 |-----------|------|
 | Greenfield (no crisp plan) | `/architect` → `/grill` → `/slice` → `/to-spec` → `/to-tickets` → `/implement` |
-| Plan exists; ship it | `/implement` (app) · `/python` (`.py` standards) · `/iac` (layout / Helm / Kustomize / Argo CD) · `/terraform` (HCL) |
+| Plan exists; ship it | `/implement` (app) · `/python` (`.py` standards) · `/gitops` (layout / Helm / Kustomize / Argo CD) · `/terraform` (HCL) |
 | Live incident | `/triage` (not `/debug`) |
 | Local app bug | `/debug` |
 | Lost in the slash list | `/help` |
@@ -282,7 +282,7 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | `/debug` vs `/triage` | `/debug` = local/app repro + regression test; `/triage` = stabilize live incident first |
 | `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
 | `/sonar` vs `/mcp` | `/sonar` = quality gate / scanner jobs; `/mcp` = wire connectors |
-| `/terraform` vs `/iac` | `/terraform` = HCL, query/import, Stacks; `/iac` = Terragrunt, Helm, Kustomize, Argo CD |
+| `/terraform` vs `/gitops` | `/terraform` = HCL, query/import, Stacks; `/gitops` = Terragrunt, Helm, Kustomize, Argo CD |
 | `/terraform` vs `/author-gha` | `/terraform` has no CI templates; pipeline YAML is **gha** |
 | `/python` vs `/tdd` | `/python` = coding standards; `/tdd` = red-green-refactor |
 | `/debt` | Harvests `shortcut:` markers via **review** (not tdd) |
@@ -302,7 +302,7 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 | Skill | Commands |
 |-------|----------|
 | `shape` | `/architect`, `/grill`, `/slice`, `/to-spec`, `/to-tickets` |
-| `iac` | `/iac`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
+| `gitops` | `/gitops`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
 | `tdd` | `/implement`, `/tdd`, `/debug` |
 | `triage` | `/triage` |
 | `mcp` | `/mcp` |

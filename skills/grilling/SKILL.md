@@ -8,7 +8,7 @@ permissions:
   - file_read
 ---
 
-Patterns: [references/grilling.md](references/grilling.md).
+Load [references/grilling.md](references/grilling.md) for question patterns only. The round protocol below is this skill; do not restate the reference.
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 

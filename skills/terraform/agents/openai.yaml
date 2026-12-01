@@ -1,6 +1,6 @@
 interface:
   display_name: "Terraform & OpenTofu"
   short_description: "Modules, tests, query/import, Stacks — not CI YAML"
-  default_prompt: "Use $terraform for Terraform/OpenTofu modules, tests, query/import, and Stacks. Terragrunt is /iac. Not /author-gha."
+  default_prompt: "Use $terraform for Terraform/OpenTofu modules, tests, query/import, and Stacks. Terragrunt is /gitops. Not /author-gha."
 policy:
   allow_implicit_invocation: true

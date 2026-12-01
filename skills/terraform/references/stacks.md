@@ -5,7 +5,7 @@
 
 Canonical docs: [Terraform Stacks](https://developer.hashicorp.com/terraform/language/stacks). CLI: Terraform **1.13+**. Stacks run on HCP Terraform.
 
-This is a **different language** from root-module HCL. Terragrunt live/catalog layout stays on **iac** + MCP **`terragrunt-docs`**. Do not mix Stacks files into a Terragrunt unit, and do not emit Stacks when the user asked for Terragrunt.
+This is a **different language** from root-module HCL. Terragrunt live/catalog layout stays on **gitops** + MCP **`terragrunt-docs`**. Do not mix Stacks files into a Terragrunt unit, and do not emit Stacks when the user asked for Terragrunt.
 
 Pipeline YAML stays in **gha**. Do not add CI templates here.
 

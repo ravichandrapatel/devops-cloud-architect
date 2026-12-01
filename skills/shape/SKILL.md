@@ -1,10 +1,9 @@
 ---
 name: shape
 description: >-
-  Multi-session decision mapping, compact to-spec handoffs, and vertical
-  tracer-bullet tickets. Use when requirements are ambiguous or cross-cutting;
-  for /architect, /grill, /to-spec, /slice, /to-tickets; not for /grilling
-  (stress-test an already-stated plan).
+  Multi-session decision mapping, compact specs, and vertical tracer-bullet
+  tickets. Use for /architect, /grill, /slice, /to-spec, and /to-tickets.
+  Not stress-testing a stated plan (/grilling) and not implementation (/tdd).
 permissions:
   - file_read
   - file_write
@@ -12,8 +11,10 @@ permissions:
 
 # Shape & slice
 
-Product and platform **shaping** before code or IaC. Deep playbook:
-[references/shape.md](references/shape.md).
+Product and platform **shaping** before code or IaC. Load
+[references/shape.md](references/shape.md) only. Load **one** delegate from
+the table when that row matches. Do not load grilling, domain, research,
+and gitops together.
 
 ## Delegate skills
 
@@ -22,11 +23,11 @@ Product and platform **shaping** before code or IaC. Deep playbook:
 | **grilling** | Structured decision interviews (`/grill`, frontier rounds) |
 | **domain** | Ratify `GLOSSARY.md` and `docs/adr/` during interviews |
 | **research** | Facts from official docs, APIs, or the repo — look those up yourself; questions are for decisions |
-| **iac** | Platform/architecture scope during `/architect` |
+| **gitops** | Platform/architecture scope during `/architect` |
 
 ## Intensity
 
-Load **iac** for **lite** | **full** | **ultra** (default **full**). Ultra challenges unrequested complexity during shaping.
+Load **gitops** for **lite** | **full** | **ultra** (default **full**). Ultra challenges unrequested complexity during shaping.
 
 ## Commands (root)
 

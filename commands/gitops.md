@@ -1,0 +1,15 @@
+---
+name: gitops
+description: >-
+  Change Terragrunt layout, Helm, Kustomize, or Argo CD with shift-left
+  checks. Not Terraform modules or Stacks (/terraform).
+---
+
+# GitOps
+
+1. Load **gitops** (`skills/gitops/SKILL.md`) — blast-radius map, infra ladder, guardrails, closeout.
+2. Load **one** reference. `skills/gitops/references/gitops.md` for layout and promotion. Load `helm.md`, `kustomize.md`, or `argocd.md` only when the artifact is a chart, overlay, or Application — one of those, not all three. For Kubernetes/Flux/Argo CRD fields, use MCP **flux-schema-catalog** (`get_schema`). For Terragrunt, use MCP **terragrunt-docs**.
+3. Terraform/OpenTofu modules, Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`), tests, and state stay on **terraform**. Workflow YAML stays on `/author-gha`.
+4. Fail-closed: validate, lint, policy, and plan review before merge.
+5. Fix root cause once in shared modules; grep all callers and environments.
+6. End with mandatory risk closeout from this skill.

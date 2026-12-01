@@ -8,7 +8,7 @@ description: >-
 
 # Intensity mode
 
-1. Load **iac** (`skills/iac/SKILL.md`).
+1. Load **gitops** (`skills/gitops/SKILL.md`).
 2. Argument: `lite` | `full` | `ultra` | `off` (default `full` if enabling).
    No argument: if intensity is off, enable **full**; else report the current level.
 3. `off` / user says `stop` or `normal mode`: deactivate intensity for the session.

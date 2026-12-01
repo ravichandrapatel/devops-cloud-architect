@@ -1,6 +1,6 @@
 # Argo CD GitOps practices
 
-Load with `/iac` when the change is an Application, ApplicationSet, AppProject, sync policy, or GitOps promotion. Charts: [helm.md](helm.md). Overlays: [kustomize.md](kustomize.md). Do not `kubectl apply` / `helm upgrade` an app Argo CD still manages.
+Load with `/gitops` when the change is an Application, ApplicationSet, AppProject, sync policy, or GitOps promotion. Charts: [helm.md](helm.md). Overlays: [kustomize.md](kustomize.md). Do not `kubectl apply` / `helm upgrade` an app Argo CD still manages.
 
 Git is the source of truth. The cluster is a projection. Live edits are drift.
 

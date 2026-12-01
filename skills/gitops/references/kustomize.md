@@ -1,6 +1,6 @@
 # Kustomize overlay practices
 
-Load with `/iac` when the change is `kustomization.yaml`, overlays, patches, or `kustomize build`. Helm charts: [helm.md](helm.md). Cluster sync: [argocd.md](argocd.md). For resource field names, look up the CRD via MCP **flux-schema-catalog** (`get_schema`).
+Load with `/gitops` when the change is `kustomization.yaml`, overlays, patches, or `kustomize build`. Helm charts: [helm.md](helm.md). Cluster sync: [argocd.md](argocd.md). For resource field names, look up the CRD via MCP **flux-schema-catalog** (`get_schema`).
 
 ## Layout
 

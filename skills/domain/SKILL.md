@@ -1,6 +1,9 @@
 ---
 name: domain
-description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
+description: >-
+  Build and sharpen a project's domain model (GLOSSARY.md and ADRs). Use
+  for /domain or when editing terminology or decisions. Not greenfield
+  shaping (/shape) and not stress-testing a stated plan (/grilling).
 permissions:
   - file_read
   - file_write

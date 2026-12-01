@@ -5,7 +5,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$(cd "$DIR/.." && pwd)"
 
 fail=0
-for f in SKILL.md agents/openai.yaml references/iac.md \
+for f in SKILL.md agents/openai.yaml references/gitops.md \
          references/helm.md references/kustomize.md references/argocd.md; do
   if [[ ! -f "$SKILL/$f" ]]; then
     echo "FAIL: missing $SKILL/$f" >&2
@@ -40,4 +40,4 @@ else
 fi
 
 [[ "$fail" -eq 0 ]] || exit 1
-echo "iac: structure OK"
+echo "gitops: structure OK"

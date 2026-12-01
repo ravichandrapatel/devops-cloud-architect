@@ -1,13 +1,11 @@
 ---
 name: gha
 description: >-
-  Writes and reviews GitHub Actions workflows and composite actions using
-  secure defaults: least-privilege permissions, SHA-pinned actions, hardened
-  bash, injection-safe input mapping, YAML anchors (never merge keys), plus
-  actionlint / Bandit / ShellCheck. Use when creating or editing
-  .github/workflows, action.yml, reusable workflows, workflow_call, composite
-  actions, or CI supply-chain security. After writes, run scripts/validate.sh
-  and fix findings.
+  Write and review GitHub Actions workflows and composite actions (least
+  privilege, SHA pins, actionlint). Use for /author-gha and /review-gha, or
+  when editing .github/workflows or action.yml. Not Actions run logs or org
+  audit logs (/gh-audit). Not Terraform (/terraform) or Helm/GitOps
+  (/gitops).
 permissions:
   - file_read
   - file_write
@@ -19,8 +17,8 @@ permissions:
 **Write** new workflow and composite-action YAML (and remediate existing files)
 so they pass this skill's validator. Authoring first; review uses the same rules.
 
-**Rules (single source of truth):** [rules-catalog.md](rules-catalog.md) — apply every row; do not restate them elsewhere.  
-**Copy-paste patterns:** [references/examples.md](references/examples.md)
+**Rules (single source of truth):** [rules-catalog.md](rules-catalog.md) — apply the rows that match the file you are editing; do not restate them elsewhere.
+**Copy-paste patterns:** load [references/examples.md](references/examples.md) only when emitting a new workflow or composite. Do not load it for a review-only pass.
 
 Failed **run logs** or org audit-log (“who deleted this”) → `/gh-audit`, not this skill.
 

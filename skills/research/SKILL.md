@@ -1,13 +1,17 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+description: >-
+  Investigate a question against primary sources and write a Markdown note
+  in the repo. Use for /research or when docs or API facts need gathering.
+  Not quality-gate troubleshooting (/sonar) and not live incidents
+  (/triage).
 permissions:
   - file_read
   - file_write
   - mcp
 ---
 
-Checklist: [references/research.md](references/research.md).
+Load [references/research.md](references/research.md) only. Do not open a second reference.
 
 Dispatch the **researcher** subagent (`agents/researcher.md`) with a fresh context
 window so you keep working while it reads.

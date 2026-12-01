@@ -4,8 +4,8 @@ description: >-
   Write or refactor Terraform / OpenTofu .tf modules, HashiCorp HCL style,
   terraform test, moved/import/removed, terraform query (1.14+), Terraform
   Stacks (.tfcomponent.hcl), state lock/recovery, and provider upgrades. Use
-  for /terraform. Not Terragrunt live layout (/iac + terragrunt-docs). Not CI
-  workflow YAML (/author-gha).
+  for /terraform. Not Terragrunt, Helm, Kustomize, or Argo CD (/gitops). Not
+  CI workflow YAML (/author-gha).
 permissions:
   - file_read
   - file_write
@@ -14,14 +14,14 @@ permissions:
 
 # Terraform & OpenTofu
 
-Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.com/terraform/language/style). Load only the matching reference. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **iac** + MCP **`terragrunt-docs`**.
+Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.com/terraform/language/style). Load **one** diagnose row. Do not open a second reference unless the change crosses that failure. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **gitops** + MCP **`terragrunt-docs`**.
 
 ## Boundaries
 
 | Need | Skill |
 |------|--------|
 | `.tf` modules, tests, query/import, Stacks | **this skill** (`/terraform`) |
-| Terragrunt live/catalog, blast-radius, cells | **iac** + MCP **terragrunt-docs** |
+| Terragrunt live/catalog, blast-radius, cells | **gitops** + MCP **terragrunt-docs** |
 | Workflow YAML | **gha** |
 | Quality gate of scanned code | `/sonar` |
 

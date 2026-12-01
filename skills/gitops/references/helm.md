@@ -1,6 +1,6 @@
 # Helm chart practices
 
-Load with `/iac` when the change is a chart, `values.yaml`, library chart, or `helm template`/`helm lint` seam. Cluster apply belongs in GitOps ([argocd.md](argocd.md)), not `helm upgrade` from a laptop. HCL modules stay in **terraform**. For Kubernetes object fields in templates, look up the CRD via MCP **flux-schema-catalog** (`get_schema`) — do not invent apiVersions.
+Load with `/gitops` when the change is a chart, `values.yaml`, library chart, or `helm template`/`helm lint` seam. Cluster apply belongs in GitOps ([argocd.md](argocd.md)), not `helm upgrade` from a laptop. HCL modules and Stacks stay in **terraform**. For Kubernetes object fields in templates, look up the CRD via MCP **flux-schema-catalog** (`get_schema`) — do not invent apiVersions.
 
 ## Layout
 

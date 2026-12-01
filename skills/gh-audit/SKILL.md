@@ -13,10 +13,10 @@ permissions:
 
 # GitHub audit
 
-Read-only `gh` forensics. Query templates:
-[references/gh-query-examples.md](references/gh-query-examples.md).
-Incident note template (copy into the **consumer** repo, never this plugin):
-[references/incidents/README.md](references/incidents/README.md).
+Read-only `gh` forensics. Load **one** reference.
+[references/gh-query-examples.md](references/gh-query-examples.md) for a lookup.
+Load [references/incidents/README.md](references/incidents/README.md) only when
+the user wants a durable note in **their** repo, never in this plugin.
 
 ## Boundaries
 

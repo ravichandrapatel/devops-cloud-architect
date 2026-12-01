@@ -1,6 +1,0 @@
-interface:
-  display_name: "Architecture & IaC"
-  short_description: "Architecture, Helm, Kustomize, Argo CD, lite|full|ultra"
-  default_prompt: "Use $iac for platform design, Helm/Kustomize/Argo CD GitOps, blast-radius, ladder, and closeout."
-policy:
-  allow_implicit_invocation: true

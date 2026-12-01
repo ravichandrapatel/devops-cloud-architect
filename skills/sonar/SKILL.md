@@ -4,8 +4,8 @@ description: >-
   Troubleshoot SonarQube / SonarCloud quality gates, scanner Compute Engine
   jobs, issues, hotspots, and measures via the read-only sonarqube MCP. Use
   for /sonar, failed quality gate, analysis not published, or scanner task
-  FAILED. Not SonarQube infra (/api/system, clustering, deploy) and not
-  live prod/cluster triage (/triage).
+  FAILED. Not SonarQube infra (/api/system, clustering, deploy), not
+  workflow YAML (/review-gha), and not live prod/cluster triage (/triage).
 permissions:
   - file_read
   - mcp
@@ -13,7 +13,7 @@ permissions:
 
 # SonarQube analysis troubleshooting
 
-Playbook: [references/sonar.md](references/sonar.md).
+Load [references/sonar.md](references/sonar.md) only. Do not open a second reference.
 
 Use MCP server **`sonarqube`** only (`quality_gate_status`, `search_issues`,
 `search_hotspots`, `component_measures`, `scanner_jobs`, `find_project`,

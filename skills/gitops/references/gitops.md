@@ -1,8 +1,8 @@
 # Architecture Grilling, Vertical Slicing & IaC Simplicity
 
-Use this reference with `/architect` and `/iac` when designing cloud systems, refactoring infrastructure, or writing IaC and GitOps configurations.
+Use this reference with `/architect` and `/gitops` when designing cloud systems, refactoring infrastructure, or writing GitOps configurations.
 
-Load on demand: [helm.md](helm.md) (charts/values), [kustomize.md](kustomize.md) (overlays/patches), [argocd.md](argocd.md) (Applications/ApplicationSets). HCL modules, tests, and state surgery: **terraform**.
+Load **at most one** artifact reference when the change matches it: [helm.md](helm.md) (charts/values), [kustomize.md](kustomize.md) (overlays/patches), or [argocd.md](argocd.md) (Applications/ApplicationSets). Do not open all three. HCL modules, Stacks, tests, and state surgery: **terraform**.
 
 ## 1. Architecture Decision-Tree Interview (`/architect`, `/grill`)
 

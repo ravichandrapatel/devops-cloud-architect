@@ -25,7 +25,7 @@ this plugin.
 | Command | What it does |
 |---------|--------------|
 | `/help` | Workflow router (greenfield vs execute) |
-| `/mode`, `/lite`, `/full`, `/ultra` | Set intensity (iac) |
+| `/mode`, `/lite`, `/full`, `/ultra` | Set intensity (gitops) |
 | `/review` | Diff review: bugs, security, load, tests, speed, lean |
 | `/audit` | Same checks for the whole repo, ranked |
 | `/debt` | Harvest `shortcut:` comments into a ledger |
@@ -40,7 +40,7 @@ this plugin.
 | `/debug` vs `/triage` | App/repro fix vs live incident stabilize-first |
 | `/gh-audit` vs `/review-gha` | Audit/run logs vs workflow YAML lint |
 | `/sonar` vs `/mcp` | Quality gate / scanner jobs vs wiring connectors |
-| `/terraform` vs `/iac` | HCL / query / Stacks vs Terragrunt / Helm / architecture ladder |
+| `/terraform` vs `/gitops` | HCL / query / Stacks vs Terragrunt / Helm / architecture ladder |
 | `/terraform` vs `/author-gha` | No CI templates in terraform; pipeline YAML is gha |
 
 ## Default level

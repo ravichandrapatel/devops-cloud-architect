@@ -63,7 +63,7 @@ VS Code discovers `~/.copilot/installed-plugins/`.
 | `agents/*.md` | Source of truth for Cursor/Claude/Codex subagents. |
 | `.mcp.json` | **Not loaded** by Copilot. Cursor/Claude/Codex. Same servers as `mcp.json`. |
 
-Confirm: Customizations → **Plugins** → `devops-cloud-architect` enabled → open a skill. Start a **new** Copilot chat and type `/` — you should see skill names such as `/iac`, `/domain`, `/gha`.
+Confirm: Customizations → **Plugins** → `devops-cloud-architect` enabled → open a skill. Start a **new** Copilot chat and type `/` — you should see skill names such as `/gitops`, `/domain`, `/gha`.
 
 `gcp-docs` sends `X-Goog-Api-Key` from `${env:GOOGLE_API_KEY}`. Copilot does not expand that placeholder on remote MCP headers. Set the key in the Copilot/MCP host environment, or paste a real header in your **user** MCP config — do not commit keys.
 
@@ -75,7 +75,7 @@ Skills load as `/<skill-name>`. Copilot also loads slash commands from `com.gith
 |----------|--------|-------------------------------------|
 | Domain glossary / ADRs | `/domain` | `/domain` |
 | Shape / decision mapping | `/shape` | `/architect`, `/grill`, `/slice`, `/to-spec`, `/to-tickets` |
-| IaC / Helm / Kustomize / Argo CD | `/iac` | `/iac`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
+| IaC / Helm / Kustomize / Argo CD | `/gitops` | `/gitops`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
 | App TDD / debug | `/tdd` | `/implement`, `/tdd`, `/debug` |
 | Incident triage | `/triage` | `/triage` |
 | Wire docs MCP | `/mcp` | `/mcp` |
@@ -109,8 +109,8 @@ You can also copy `mcpServers` from `mcp.json` into user/workspace MCP settings 
 ## 7. Verify
 
 1. Plugins page: `devops-cloud-architect` listed and enabled for Copilot + this workspace.
-2. **Chat: Configure Skills** lists `domain`, `gha`, `iac`, `python`, `sonar`, `terraform`, … (14 skills).
-3. New Copilot chat: `/iac`, `/domain`, and `/architect` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
+2. **Chat: Configure Skills** lists `domain`, `gha`, `gitops`, `python`, `sonar`, `terraform`, … (14 skills).
+3. New Copilot chat: `/gitops`, `/domain`, and `/architect` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
 4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `terragrunt-docs`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
 5. Edit a workflow YAML (or a `.tf` file) and confirm the post-tool hook can run (`python3 hooks/scripts/post_tool_hook.py`).
 

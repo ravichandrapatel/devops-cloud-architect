@@ -1,29 +1,30 @@
 ---
-name: iac
+name: gitops
 description: >-
-  Multi-stack layout, cell blueprints, Helm charts, Kustomize overlays, Argo CD
-  GitOps, state isolation, blast-radius, dependency graphs, and environment
-  promotion. Intensity lite|full|ultra. Use for /iac, /architect, /mode, /lite,
-  /full, /ultra. Not .tf module implementation, terraform test, or state-file
-  surgery (/terraform).
+  Multi-stack layout, Helm, Kustomize, and Argo CD: blast-radius, promotion,
+  and intensity (lite|full|ultra). Use for /gitops and /mode. Platform half
+  of /architect. Not product shaping (/shape). Not Terraform modules, Stacks
+  (.tfcomponent.hcl / .tfdeploy.hcl), tests, or state (/terraform). Not
+  workflow YAML (/gha).
 permissions:
   - file_read
   - file_write
   - shell
 ---
 
-# Architecture & IaC
+# GitOps
 
-Platform design and IaC execution. Architecture playbook:
-[references/iac.md](references/iac.md). Load one specialized reference from
-the table below. Load **terraform** for `.tf` modules, tests, and state.
-Load **gha** for workflow YAML.
+Platform layout and GitOps. Load **one** row from the table. Do not open a
+second reference unless the edit crosses that boundary (a chart and its
+Application, an overlay and its Application). Load **terraform** for `.tf`
+modules, Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`), tests, and state.
+Load **gha** for workflow YAML. Product shaping stays on **shape**.
 
 ## Diagnose (load on demand)
 
 | Need | Load |
 |------|------|
-| Layout, blast-radius, promotion, ladder | [iac.md](references/iac.md) |
+| Layout, blast-radius, promotion, ladder | [gitops.md](references/gitops.md) |
 | Helm chart, values, `helm lint` / `helm template` | [helm.md](references/helm.md) |
 | Kustomize overlay, patches, `kustomize build` | [kustomize.md](references/kustomize.md) |
 | Argo CD Application / ApplicationSet / patterns (App of Apps, matrix, previews) | [argocd.md](references/argocd.md) |
@@ -106,7 +107,7 @@ End every architecture / IaC / troubleshoot / MCP response with **1–2 lines**:
 
 | Command | Focus |
 |---------|--------|
-| `/iac` | Change IaC with shift-left gates |
+| `/gitops` | Layout or GitOps with shift-left gates |
 | `/architect` | Architecture decision-tree (also load **shape**) |
 | `/mode`, `/lite`, `/full`, `/ultra` | Set intensity and apply this skill |
 | `/mode-help` | Intensity + related command card (review) |

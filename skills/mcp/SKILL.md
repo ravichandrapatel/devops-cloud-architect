@@ -2,8 +2,8 @@
 name: mcp
 description: >-
   Select and wire official read-only DevOps MCP servers. Mutations via GitOps
-  or approval. Use for /mcp or when adding connectors to `.mcp.json`. Do not
-  scaffold extra in-plugin MCP servers (sonarqube analysis MCP already ships).
+  or approval. Use for /mcp or when adding connectors to `.mcp.json`. Not
+  quality-gate troubleshooting (/sonar) and not extra in-plugin MCP servers.
 permissions:
   - file_read
   - file_write
@@ -11,15 +11,14 @@ permissions:
 
 # MCP DevOps
 
-Integration playbook:
-[references/mcp.md](references/mcp.md).
+Load [references/mcp.md](references/mcp.md) only. Do not open a second reference.
 
 This **plugin** registers MCP via root **`.mcp.json`**. Docs MCPs are
 third-party remotes. The only in-plugin process is **`sonarqube`**
 (`mcp-servers/sonarqube/`, GET-only analysis). Quality-gate work uses
 **sonar** (`/sonar`), not this skill.
 
-Apply **iac** read-only defaults, credential isolation, and
+Apply **gitops** read-only defaults, credential isolation, and
 **mandatory risk closeout** on integration recommendations.
 
 ## Commands (root)

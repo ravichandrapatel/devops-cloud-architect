@@ -1,10 +1,10 @@
 ---
 name: python
 description: >-
-  Python coding standards: exceptions, performance, asyncio, SOLID, Google
-  docstrings, type hints, Pydantic boundaries, and Pythonic OOP. Use for
-  /python, writing or refactoring .py, or Python style questions. Not the TDD
-  loop (/tdd) and not whole-repo quality audit (/review).
+  Python coding standards: exceptions, performance, asyncio, SOLID, types,
+  and Pydantic. Use for /python or when writing or refactoring .py. Not the
+  TDD loop (/tdd), not diff review (/review), and not IaC (/gitops,
+  /terraform).
 permissions:
   - file_read
   - file_write
@@ -12,9 +12,7 @@ permissions:
 
 # Python coding standards
 
-Load only the matching rule. TDD loop stays in **tdd**. Diff review stays in **review**. IaC YAML stays in **iac** / **terraform**.
-
-Cheat sheet: [quick-reference.md](references/quick-reference.md).
+Load **one** row from the table. Do not open a second rule file unless the edit crosses that rule. TDD loop stays in **tdd**. Diff review stays in **review**. IaC stays in **gitops** / **terraform**.
 
 ## Diagnose (load on demand)
 
@@ -46,6 +44,7 @@ Cheat sheet: [quick-reference.md](references/quick-reference.md).
 | Data containers | [oop-dataclass.md](references/oop-dataclass.md) |
 | Structural typing | [oop-protocol.md](references/oop-protocol.md) |
 | Getters | [oop-property.md](references/oop-property.md) |
+| Cheat sheet | [quick-reference.md](references/quick-reference.md) |
 | Red-green-refactor | **tdd** |
 | Diff / audit | **review** |
 

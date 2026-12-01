@@ -2,9 +2,9 @@
 name: triage
 description: >-
   Production incident triage: stabilize first, five-layer fault isolation,
-  fix in source of truth, anti-regression guardrails. Use for /triage when
-  production, CI/CD, or cluster health is degraded. After mitigation, hand
-  application bugs to the tdd skill.
+  fix in source of truth. Use for /triage when production, CI/CD, or cluster
+  health is degraded. Not local repro (/debug) until the incident is stable,
+  and not quality-gate troubleshooting (/sonar).
 permissions:
   - file_read
   - file_write
@@ -13,11 +13,11 @@ permissions:
 
 # Incident & troubleshooting
 
-Outage and degradation response. Deep playbook:
-[references/triage.md](references/triage.md).
+Outage and degradation response. Load
+[references/triage.md](references/triage.md) only. Do not open a second reference.
 
 After mitigation, hand app regressions to `/debug` (**tdd**).
-For IaC fixes, load **iac** (blast-radius, guardrails).
+For IaC fixes, load **gitops** (blast-radius, guardrails).
 
 ## Mandatory risk closeout
 
