@@ -31,8 +31,5 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
+          chmod +x scripts/validate.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
           ./scripts/validate.sh
-          ./scripts/package.sh --skip-validate --target ap
-          ./scripts/package.sh --skip-validate --target copilot
-          ./scripts/package.sh --skip-validate --target cursor

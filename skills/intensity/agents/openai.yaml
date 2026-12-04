@@ -1,0 +1,6 @@
+interface:
+  display_name: "Intensity"
+  short_description: "Smallest complete change, lite|full|ultra"
+  default_prompt: "Use $intensity on any coding or IaC task: map the blast radius, take the first ladder rung that fully works, keep the never-cut guardrails, and end with a one- or two-line risk closeout."
+policy:
+  allow_implicit_invocation: true

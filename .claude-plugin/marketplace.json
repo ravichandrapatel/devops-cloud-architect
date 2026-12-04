@@ -1,0 +1,15 @@
+{
+  "name": "devops-cloud-architect",
+  "owner": {
+    "name": "ravichandrapatel",
+    "url": "https://github.com/ravichandrapatel"
+  },
+  "description": "DevOps and cloud architecture skills, commands, hooks, and docs MCP servers.",
+  "plugins": [
+    {
+      "name": "devops-cloud-architect",
+      "source": "./",
+      "description": "Adds domain skills, commands, and MCP integrations for DevOps and cloud architecture."
+    }
+  ]
+}

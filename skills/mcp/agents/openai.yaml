@@ -1,6 +1,0 @@
-interface:
-  display_name: "MCP DevOps"
-  short_description: "Secure DevOps MCP selection and auth"
-  default_prompt: "Use $mcp to wire read-only MCP tools via plugin .mcp.json."
-policy:
-  allow_implicit_invocation: true

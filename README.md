@@ -1,20 +1,19 @@
 # devops-cloud-architect
 
-Portable **Agent Plugins**-style package: one source tree, host layouts produced
-by `scripts/package.sh`. Do not keep a second Copilot copy of commands or agents.
+One source tree that Cursor, Claude Code, GitHub Copilot, and Codex install
+straight from git. There is no build step and nothing is generated.
 
 ## Layout
 
 ```text
 devops-cloud-architect/
 ├── AGENTS.md                   # maintainer guidance for coding agents (not a plugin component)
-├── plugin.json                 # Agent Plugins 1.0 (portable)
 ├── .cursor-plugin/plugin.json  # Cursor
-├── .claude-plugin/plugin.json  # Claude Code / Cowork
-├── .codex-plugin/plugin.json   # Codex compatibility
+├── .claude-plugin/plugin.json  # Claude Code / Cowork, and GitHub Copilot (CLI and VS Code)
+├── .claude-plugin/marketplace.json  # install + auto-update (Claude Code, VS Code, Copilot CLI, Codex)
+├── .codex-plugin/plugin.json   # Codex
 ├── docs/github-copilot-vscode.md
-├── .mcp.json                   # MCP / connectors (Cursor / Claude / Codex)
-├── mcp.json                    # Same servers, Agent Plugins 1.0 (Copilot)
+├── .mcp.json                   # MCP servers for every host
 ├── mcp-servers/sonarqube/      # GET-only SonarQube analysis MCP (stdio)
 ├── LICENSE
 ├── skills/<name>/
@@ -25,23 +24,55 @@ devops-cloud-architect/
 ├── commands/                   # slash commands (source of truth)
 ├── agents/                     # host subagents (researcher, sonar-triage)
 ├── hooks/
-│   ├── hooks.json              # Cursor / Codex postToolUse (python3)
-│   ├── claude-hooks.json       # Claude Code PostToolUse
-│   └── scripts/post_tool_hook.py  # GHA rules + terraform fmt -check
+│   ├── cursor-hooks.json       # Cursor: sessionStart, beforeSubmitPrompt, postToolUse (python3)
+│   ├── hooks.json              # Claude Code / Copilot / Codex: SessionStart, UserPromptSubmit, SubagentStart, PostToolUse
+│   └── scripts/
+│       ├── intensity.py        # inject level-filtered ruleset, track /mode, feed subagents
+│       ├── repo_map.py         # session-start map of existing modules, charts, workflows, code
+│       └── post_tool_hook.py   # GHA rules + terraform fmt -check
 └── scripts/
     ├── validate.sh
-    ├── package.sh              # emit zip per host
-    └── package.py
+    └── bump_version.py         # set / check the version in every manifest
 ```
 
-`com.github.copilot/` is **generated** (`package.sh --target copilot` or `--stage`):
-commands copied, `agents/*.md` → `*.agent.md`, hooks rewritten
-with `${PLUGIN_ROOT}`. Do not edit that directory. `--target ap` is spec-strict
-(no `commands/`, `agents/`, or `hooks/` at the zip root).
+Copilot reads the Claude Code layout (`.claude-plugin/plugin.json`,
+`commands/`, `agents/`, `hooks/hooks.json`, `.mcp.json`) and maps Claude tool
+names such as `Read` and `Grep` to its own, so there is no Copilot copy.
 
 Functional folders stay at the **plugin root** (not nested under manifest dirs).
 Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
 `mcp-servers/sonarqube` (quality gates / scanners, GET-only).
+
+## Install and update
+
+`.claude-plugin/marketplace.json` lists this repo as a one-plugin marketplace
+(`source: "./"`). Each host manifest carries the same semver `version`
+(`python3 scripts/bump_version.py X.Y.Z`). Claude Code ships an update only
+when that version changes, so bump it in every release; VS Code, Copilot CLI,
+and Codex also pick up new commits on `main`.
+
+| Host | Install | Automatic updates |
+|------|---------|-------------------|
+| Claude Code | `/plugin marketplace add ravichandrapatel/devops-cloud-architect`, then `/plugin install devops-cloud-architect@devops-cloud-architect` | Off by default for third-party marketplaces. Turn it on in `/plugin` → **Marketplaces** → this marketplace → auto-update, or set `"autoUpdate": true` on its `extraKnownMarketplaces` entry. Checks run after the first message of a session; `/reload-plugins` applies them. Manual: `claude plugin update devops-cloud-architect@devops-cloud-architect` |
+| VS Code (Copilot) | Add `ravichandrapatel/devops-cloud-architect` to `chat.plugins.marketplaces`, then install from **Customizations → Browse** | On while `extensions.autoUpdate` is on; checked once a day |
+| Copilot CLI | `copilot plugin marketplace add ravichandrapatel/devops-cloud-architect`, then `copilot plugin install devops-cloud-architect@devops-cloud-architect` | Off until you set `"autoUpdate": true` on its `extraKnownMarketplaces` entry in your **user** settings (a repository-level value is ignored) |
+| Codex | `codex plugin marketplace add ravichandrapatel/devops-cloud-architect`, then install from `/plugins` | Codex re-clones a git marketplace at launch when it has new commits (seen in the Codex source; not stated in its docs). Manual: `codex plugin marketplace upgrade devops-cloud-architect`. Trust the plugin's hooks in `/hooks` after each change |
+| Cursor | Public marketplace: submit the repo at `cursor.com/marketplace/publish`. Teams / Enterprise: import it as a team marketplace | Public listings never auto-update; each update is reviewed. Team marketplaces update on push when **Enable Auto Refresh** is on |
+
+Team default for Claude Code (commit in a project's `.claude/settings.json`;
+it applies only in folders the user trusts, and each person still installs once):
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "devops-cloud-architect": {
+      "source": { "source": "github", "repo": "ravichandrapatel/devops-cloud-architect" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": { "devops-cloud-architect@devops-cloud-architect": true }
+}
+```
 
 ## MCP installation
 
@@ -57,7 +88,7 @@ Docs MCPs are third-party remotes in `.mcp.json`. The only in-plugin MCP is
 | `terragrunt-docs` | Official Terragrunt docs, CLI reference, patterns | HTTPS — no creds |
 | `sonarqube` | Quality gates, issues, scanner CE tasks (not `/api/system`) | Python 3 + `mcp==2.3.0` stdio — `SONAR_HOST_URL` / `SONAR_TOKEN` |
 
-Root `mcp.json` is always-on for the whole plugin (Agent Plugins 1.0 injects every server schema). Defaults: Terraform registry + AWS/Azure/GCP docs + Flux Schema catalog + Terragrunt docs + Sonar. Kubernetes GitMCP and Red Hat docs stay **optional** (`/mcp`, sections 7–8). `sonarqube` stays in root so Copilot **sonar-triage** can call it. For a single-cloud repo, disable unused remotes in a user MCP overlay rather than growing plugin `mcp.json`.
+`.mcp.json` is always-on for the whole plugin in every host. Defaults: Terraform registry + AWS/Azure/GCP docs + Flux Schema catalog + Terragrunt docs + Sonar. Kubernetes GitMCP and Red Hat docs stay out of that file (sections 6 and 8); add either in a user MCP overlay when a repo needs it. `sonarqube` starts from `${CLAUDE_PLUGIN_ROOT}/mcp-servers/sonarqube/run.sh`, so it works whatever the session's working directory. For a single-cloud repo, disable unused remotes in a user MCP overlay rather than growing the plugin's `.mcp.json`.
 
 ### Prerequisites
 
@@ -151,7 +182,7 @@ It is **not** Flux-only. The ecosystem catalog covers Kubernetes built-ins plus 
 | **Runtime** | Cilium, Calico, Longhorn, Rook, Velero |
 | **Observability** | Prometheus Operator, Grafana Operator, Loki, Fluent |
 
-Wired in `.mcp.json` / `mcp.json`:
+Wired in `.mcp.json`:
 
 ```json
 "flux-schema-catalog": {
@@ -160,11 +191,11 @@ Wired in `.mcp.json` / `mcp.json`:
 }
 ```
 
-Agent Plugins uses `"type": "streamable-http"` for the same URL. Tools: `list_projects`, `get_project`, `grep_catalog`, `grep_schema`, `get_schema`.
+Tools: `list_projects`, `get_project`, `grep_catalog`, `grep_schema`, `get_schema`.
 
 Do **not** confuse this with the **Flux Operator cluster MCP** ([fluxoperator.dev/mcp-server](https://fluxoperator.dev/mcp-server/)) — that talks to a live cluster. Keep it out of this docs-only plugin.
 
-**Narrative kubernetes.io docs** (not CRD OpenAPI): there is no official Kubernetes project docs MCP. Add GitMCP over [`kubernetes/website`](https://github.com/kubernetes/website) via `/mcp` when a session needs the website, not schemas:
+**Narrative kubernetes.io docs** (not CRD OpenAPI): there is no official Kubernetes project docs MCP. Add GitMCP over [`kubernetes/website`](https://github.com/kubernetes/website) in a user MCP overlay when a session needs the website, not schemas:
 
 ```json
 "kubernetes-docs": {
@@ -186,7 +217,7 @@ Do **not** confuse this with cluster API MCPs (`containers/kubernetes-mcp-server
 
 Official Terragrunt documentation MCP ([docs.terragrunt.com](https://docs.terragrunt.com/)). Read-only: docs, CLI reference, design patterns, changelog, version compatibility, and Gruntwork example repos. **No auth.** Use it for Terragrunt HCL, flags, DAG/stack behavior, and upgrades (`search_docs` → `read_doc_page`; `lookup_reference`; `modernize` on verbatim config). Not a live-cluster or AWS control-plane MCP.
 
-Wired in `.mcp.json` / `mcp.json`:
+Wired in `.mcp.json`:
 
 ```json
 "terragrunt-docs": {
@@ -195,11 +226,9 @@ Wired in `.mcp.json` / `mcp.json`:
 }
 ```
 
-Agent Plugins uses `"type": "streamable-http"` for the same URL.
+### 8. Red Hat Documentation MCP (optional — not in `.mcp.json`)
 
-### 8. Red Hat Documentation MCP (optional — not in root `mcp.json`)
-
-Official Red Hat docs MCP. Add via `/mcp` when a session needs it. Tools: `redhat_docs_search`, `redhat_docs_fetch`. First use opens Red Hat SSO.
+Official Red Hat docs MCP. Add it in a user MCP overlay when a session needs it. Tools: `redhat_docs_search`, `redhat_docs_fetch`. First use opens Red Hat SSO.
 
 ```json
 "red-hat-documentation": {
@@ -228,7 +257,7 @@ Official SonarSource MCP (Docker/Java) includes write tools; this plugin does no
 
 ### 10. Load the plugin MCP config
 
-Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claude / Codex) or `mcp.json` (GitHub Copilot). GitHub Copilot in VS Code: [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md). Install a **packaged** Copilot zip, or run `./scripts/package.sh --stage` so `com.github.copilot/` exists in the checkout.
+Point your agent host at this package so it picks up `.mcp.json` (every host). GitHub Copilot in VS Code: [docs/github-copilot-vscode.md](docs/github-copilot-vscode.md). Prefer the marketplace install in [Install and update](#install-and-update).
 
 ### References
 
@@ -242,35 +271,52 @@ Point your agent host at this package so it picks up `.mcp.json` (Cursor / Claud
 - [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp-developer-reference) · endpoint `https://learn.microsoft.com/api/mcp`
 - [Google Developer Knowledge MCP](https://developers.google.com/knowledge/mcp) · endpoint `https://developerknowledge.googleapis.com/mcp`
 - SonarQube Web API (this plugin: `mcp-servers/sonarqube`, GET allowlist) · [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) (`mcp==2.3.0`)
-- Alignment / slice / TDD / grill / domain / research commands: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
-- Intensity ladder, blast-radius, `shortcut:` / closeout: adapted from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
+- Architect, domain, and research commands: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
+- Intensity skill (ladder, blast-radius, `shortcut:` / closeout) and its session / prompt / subagent hooks and repo map: adapted from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
 - Terraform / OpenTofu skill (`skills/terraform/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0); HashiCorp style, query/import, test, and Stacks practices aligned with [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills) (MPL-2.0, not vendored) and [Terraform style](https://developer.hashicorp.com/terraform/language/style)
 - Python coding standards (`skills/python/`, coding-standards only — not tooling/testing/data-science/web-application): adapted from [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices) (MIT)
 
-## Validate & package
+## Intensity (always on)
+
+`skills/intensity/SKILL.md` is the one ruleset for every change: scope the
+blast radius, take the first ladder rung that fully works, keep the never-cut
+guardrails, close with one or two risk lines. Levels `lite` / `full` (default)
+/ `ultra` / `off`.
+
+| Host | Hook file | Injects rules at | Level switch mid-session |
+|------|-----------|------------------|--------------------------|
+| Cursor | `hooks/cursor-hooks.json` | `sessionStart` (not in cloud agents) | `beforeSubmitPrompt` saves the level; Cursor documents no context output there, so the command loads the skill |
+| Claude Code | `hooks/hooks.json` | `SessionStart` (startup, resume, clear, compact), `SubagentStart` | `UserPromptSubmit` injects the new level's rules |
+| Codex | `hooks/hooks.json` | Same as Claude Code | Same as Claude Code. Codex runs plugin hooks only after you trust them in `/hooks` |
+| Copilot | `hooks/hooks.json` | `sessionStart`, `subagentStart` | `userPromptSubmitted` injects the new level's rules (Copilot CLI 1.0.65+; older builds drop it, and the command loads the skill instead) |
+
+Every hook command ends with its host (`cursor` or `claude`) so the script
+prints the JSON shape that host documents. Copilot runs the `claude` commands
+from the shared `hooks/hooks.json`; the script switches to Copilot's top-level
+`additionalContext` when Copilot's `COPILOT_PLUGIN_ROOT` is set.
+
+The hook keeps only the active level's table row, so a session pays for one
+level (about 750 tokens of rules) plus a repo map capped at 2000 characters.
+The level is stored per project under `~/.config/devops-cloud-architect/state/`
+and survives compaction. Default level, map size, and subagent filter: `/mode-help`.
+
+## Validate & release
 
 ```bash
-chmod +x scripts/validate.sh scripts/package.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
-./scripts/validate.sh                       # manifests, skills, commands, agents, Copilot + AP layouts
-./scripts/package.sh                        # fat zip: dist/devops-cloud-architect.zip
-./scripts/package.sh --target ap            # spec-strict: plugin.json + skills/ + mcp.json + mcp-servers/
-./scripts/package.sh --target copilot       # portable + generated com.github.copilot/
-./scripts/package.sh --target cursor        # Cursor host layout
-./scripts/package.sh --target claude        # Claude Code host layout
-./scripts/package.sh --target codex         # Codex host layout
-./scripts/package.sh --stage                # write com.github.copilot/ into this checkout (gitignored)
+chmod +x scripts/validate.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/run.sh
+./scripts/validate.sh                  # manifests, versions, marketplace, skills, commands, agents, hooks, MCP
+python3 scripts/bump_version.py 0.2.0  # release: same semver in every manifest
+python3 scripts/bump_version.py --check
 ```
 
-Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`, and generated `com.github.copilot/`.
-`package.sh` excludes the same and fails if junk slips into the zip.
+Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`, `dist/`, and zips.
 
 ## Which command?
 
 | Situation | Path |
 |-----------|------|
-| Greenfield (no crisp plan) | `/architect` → `/grill` → `/slice` → `/to-spec` → `/to-tickets` → `/implement` |
-| Plan exists; ship it | `/implement` (app) · `/python` (`.py` standards) · `/gitops` (layout / Helm / Kustomize / Argo CD) · `/terraform` (HCL) |
-| Live incident | `/triage` (not `/debug`) |
+| No crisp plan yet | `/architect` |
+| Ship it | `/implement` (app) · `/python` (`.py` standards) · `/gitops` (layout / Helm / Kustomize / Argo CD) · `/terraform` (HCL) |
 | Local app bug | `/debug` |
 | Lost in the slash list | `/help` |
 
@@ -278,39 +324,32 @@ Release hygiene: `.gitignore` already drops `__pycache__/`, `*.pyc`, `.env`, `.D
 
 | Pair | Use |
 |------|-----|
-| `/grill` vs `/grilling` | `/grill` = requirements interview before shaping; `/grilling` = stress-test an existing plan |
-| `/debug` vs `/triage` | `/debug` = local/app repro + regression test; `/triage` = stabilize live incident first |
 | `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
-| `/sonar` vs `/mcp` | `/sonar` = quality gate / scanner jobs; `/mcp` = wire connectors |
 | `/terraform` vs `/gitops` | `/terraform` = HCL, query/import, Stacks; `/gitops` = Terragrunt, Helm, Kustomize, Argo CD |
 | `/terraform` vs `/author-gha` | `/terraform` has no CI templates; pipeline YAML is **gha** |
-| `/python` vs `/tdd` | `/python` = coding standards; `/tdd` = red-green-refactor |
-| `/debt` | Harvests `shortcut:` markers via **review** (not tdd) |
+| `/debt` | Harvests `shortcut:` markers via **review** |
 
 ## Extend
 
 | Add | Where |
 |-----|--------|
 | Skill | `skills/<name>/SKILL.md` + `agents/openai.yaml` |
-| Command | `commands/<name>.md` (Copilot copy is generated at package time) |
-| Agent | `agents/<name>.md` (Copilot `.agent.md` is generated at package time) |
-| Third-party MCP | `.mcp.json` (Cursor / Claude / Codex) and `mcp.json` (Copilot) |
-| Hook | `hooks/scripts/post_tool_hook.py` + `hooks/hooks.json` (Cursor / Codex) and `hooks/claude-hooks.json` (Claude). Copilot hooks JSON is generated. Invokes `python3` (not bash) so native Windows can run it. |
+| Command | `commands/<name>.md` (Copilot loads it as a skill) |
+| Agent | `agents/<name>.md` with a `tools:` list of Claude Code names (`Read`, `Grep`, …) plus each host's MCP pattern (`mcp__plugin_devops-cloud-architect_<server>__*` and `<server>/*`); `readonly` is honored only by Cursor |
+| Third-party MCP | `.mcp.json` (every host) |
+| Hook | `hooks/scripts/*.py` + `hooks/cursor-hooks.json` (Cursor) and `hooks/hooks.json` (Claude Code / Copilot / Codex, paths from `${CLAUDE_PLUGIN_ROOT}`). Invokes `python3` (not bash) so native Windows can run it. |
 
 ## Skills
 
 | Skill | Commands |
 |-------|----------|
-| `shape` | `/architect`, `/grill`, `/slice`, `/to-spec`, `/to-tickets` |
-| `gitops` | `/gitops`, `/architect`, `/mode`, `/lite`, `/full`, `/ultra` |
-| `tdd` | `/implement`, `/tdd`, `/debug` |
-| `triage` | `/triage` |
-| `mcp` | `/mcp` |
+| `intensity` | `/mode`, `/lite`, `/full`, `/ultra`, `/implement` (always on through hooks) |
+| `architect` | `/architect` |
+| `gitops` | `/gitops` |
 | `review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
 | `gha` | `/author-gha`, `/review-gha` |
 | `gh-audit` | `/gh-audit` |
 | `research` | `/research` |
-| `grilling` | `/grilling` (also used by `/grill`) |
 | `domain` | `/domain` |
 | `sonar` | `/sonar` |
 | `terraform` | `/terraform` |

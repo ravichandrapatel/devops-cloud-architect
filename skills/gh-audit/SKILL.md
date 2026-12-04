@@ -4,7 +4,7 @@ description: >-
   Investigate GitHub audit logs and Actions run logs with read-only gh CLI.
   Use for /gh-audit, who deleted a repo/branch/secret, org or enterprise
   audit-log queries, or lean failed-job log pulls. Not for workflow YAML
-  review (/review-gha) or live prod/cluster triage (/triage).
+  review (/review-gha).
 permissions:
   - file_read
   - file_write
@@ -25,7 +25,6 @@ the user wants a durable note in **their** repo, never in this plugin.
 | Who changed GitHub org/repo/secret/branch | **this skill** (`/gh-audit`) |
 | Failed Actions **run logs** | **this skill** (`gh run list` / `view --log-failed`) |
 | Harden or lint workflow YAML | `/review-gha` (**gha**) |
-| Production/cluster is down now | `/triage` first |
 
 ## Steps
 

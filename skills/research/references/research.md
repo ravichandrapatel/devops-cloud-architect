@@ -18,4 +18,4 @@ One-shot background research. Writes a Markdown note; does not implement.
 
 ## Handoff
 
-Return: path to the note, 3–5 bullet findings, open questions for `/grill` or `/grilling`.
+Return: path to the note, 3–5 bullet findings, and any open questions for `/architect`.

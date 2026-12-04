@@ -1,6 +1,6 @@
 interface:
   display_name: "GitOps"
-  short_description: "Helm, Kustomize, Argo CD, layout, lite|full|ultra"
+  short_description: "Helm, Kustomize, Argo CD, layout, promotion"
   default_prompt: "Use $gitops for Helm, Kustomize, Argo CD, and Terragrunt layout. Load one reference. Terraform modules and Stacks are /terraform."
 policy:
   allow_implicit_invocation: true

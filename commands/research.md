@@ -9,4 +9,4 @@ description: Delegate primary-source research to a background investigation.
 2. Prefer docs MCP in `.mcp.json` (`terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, **flux-schema-catalog**, **terragrunt-docs**). CRDs: `get_schema`. Terragrunt: `search_docs` / `lookup_reference`. Quality gates use **sonar-triage** / `/sonar`, not researcher.
 3. Investigate against official docs, specs, APIs, and source — not secondary summaries.
 4. Write findings to Markdown in the repo’s usual notes location; cite sources.
-5. Use **shape** (`/grill`) or **grilling** (`/grilling`) when research unblocks a decision frontier.
+5. Return to **architect** (`/architect`) when research unblocks a decision.

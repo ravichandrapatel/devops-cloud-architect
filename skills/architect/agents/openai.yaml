@@ -1,0 +1,6 @@
+interface:
+  display_name: "Architect"
+  short_description: "Shape decisions before implementation"
+  default_prompt: "Use $architect for /architect. Load interview.md for interview rounds and architect.md for mapping, specs, and tickets, one file at a time."
+policy:
+  allow_implicit_invocation: true

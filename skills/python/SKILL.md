@@ -2,9 +2,8 @@
 name: python
 description: >-
   Python coding standards: exceptions, performance, asyncio, SOLID, types,
-  and Pydantic. Use for /python or when writing or refactoring .py. Not the
-  TDD loop (/tdd), not diff review (/review), and not IaC (/gitops,
-  /terraform).
+  and Pydantic. Use for /python or when writing or refactoring .py. Not diff
+  review (/review) and not IaC (/gitops, /terraform).
 permissions:
   - file_read
   - file_write
@@ -12,7 +11,7 @@ permissions:
 
 # Python coding standards
 
-Load **one** row from the table. Do not open a second rule file unless the edit crosses that rule. TDD loop stays in **tdd**. Diff review stays in **review**. IaC stays in **gitops** / **terraform**.
+Load **one** row from the table. Do not open a second rule file unless the edit crosses that rule. Diff review stays in **review**. IaC stays in **gitops** / **terraform**.
 
 ## Diagnose (load on demand)
 
@@ -45,14 +44,12 @@ Load **one** row from the table. Do not open a second rule file unless the edit 
 | Structural typing | [oop-protocol.md](references/oop-protocol.md) |
 | Getters | [oop-property.md](references/oop-property.md) |
 | Cheat sheet | [quick-reference.md](references/quick-reference.md) |
-| Red-green-refactor | **tdd** |
 | Diff / audit | **review** |
 
 ## Workflow
 
 1. Match the change to one row above; load that file.
 2. Apply the rule's good example; do not swallow exceptions or add speculative types.
-3. Keep **tdd** for the test loop. This skill does not replace a failing seam test.
 
 ## Commands
 

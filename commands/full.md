@@ -1,12 +1,9 @@
 ---
 name: full
-description: Set infra intensity to full (default minimalist execution).
+description: Set intensity to full (the default) for the session.
 ---
 
 # Full intensity
 
-1. Load **gitops** (`skills/gitops/SKILL.md`) and set level **full** (default; same as `/mode full`).
-2. Apply pre-flight blast-radius map before substantive edits.
-3. Walk the Infrastructure Simplicity Ladder for the smallest safe complete diff.
-4. End responses with the mandatory risk closeout.
-5. Use root lifecycle commands as usual under this intensity.
+1. Set level **full** (same as `/mode full`). If the context does not already show `INTENSITY CHANGED — level: full` followed by the rules, load **intensity** (`skills/intensity/SKILL.md`).
+2. Scope the blast radius before substantive edits, take the first ladder rung that fully works, and end with the risk closeout.

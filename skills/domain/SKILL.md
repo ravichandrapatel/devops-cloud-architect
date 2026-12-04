@@ -2,8 +2,8 @@
 name: domain
 description: >-
   Build and sharpen a project's domain model (GLOSSARY.md and ADRs). Use
-  for /domain or when editing terminology or decisions. Not greenfield
-  shaping (/shape) and not stress-testing a stated plan (/grilling).
+  for /domain or when editing terminology or decisions. Not decision
+  interviews, specs, or tickets (/architect).
 permissions:
   - file_read
   - file_write

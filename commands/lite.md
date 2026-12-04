@@ -1,12 +1,10 @@
 ---
 name: lite
-description: Set infra intensity to lite for the session.
+description: Set intensity to lite for the session.
 ---
 
 # Lite intensity
 
-1. Load **gitops** (`skills/gitops/SKILL.md`) and set level **lite** (same as `/mode lite`).
-2. Build what was asked; name the simpler option in one line when relevant.
-3. Keep non-negotiable guardrails from this skill active.
-4. Use root lifecycle commands (`/implement`, `/gitops`, etc.) as usual under this intensity.
-5. End responses with mandatory risk closeout when recommending or shipping changes.
+1. Set level **lite** (same as `/mode lite`). If the context does not already show `INTENSITY CHANGED — level: lite` followed by the rules, load **intensity** (`skills/intensity/SKILL.md`).
+2. Build what was asked; name the smaller option in one line when there is one.
+3. The never-cut guardrails and the risk closeout still apply.

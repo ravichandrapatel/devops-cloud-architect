@@ -56,6 +56,6 @@ terraform plan -refresh-only
 terraform apply -refresh-only
 ```
 
-Scanners: `checkov -d .` / `trivy config .` — rules in [security-compliance.md](security-compliance.md). Pipeline YAML: **gha**.
+Scanner: `checkov -d . --framework terraform` — rules in [security-compliance.md](security-compliance.md). Pipeline YAML: **gha**.
 
 **Back to:** [Main Skill File](../SKILL.md)

@@ -1,12 +1,14 @@
 ---
 name: architect
-description: Shape cloud/platform decisions before IaC or manifests.
+description: Shape decisions before IaC, manifests, or implementation.
 ---
 
 # Architect
 
-1. Load **shape** (`skills/shape/SKILL.md`) and `skills/shape/references/shape.md` for multi-session mapping.
-2. Load **gitops** (`skills/gitops/SKILL.md`) for the architecture decision-tree, vertical infra slicing, and intensity (`lite` | `full` | `ultra`; default `full`).
-3. Load **domain** when ratifying `GLOSSARY.md` or ADRs; load **research** for facts from primary sources.
-4. Record settled choices in `docs/adr/` and align vocabulary with `GLOSSARY.md` when terms change.
-5. End with **gitops** mandatory risk closeout when producing recommendations.
+1. Load **architect** (`skills/architect/SKILL.md`).
+2. When this session is an interview, or a stress-test of a plan that already exists, follow `skills/architect/references/interview.md` only.
+3. Otherwise follow `skills/architect/references/architect.md` for the decision map. Use its spec or tickets sections only after the user asks for them.
+4. Load **gitops** (`skills/gitops/SKILL.md`) when the decision is platform layout.
+5. Load **domain** when ratifying `GLOSSARY.md` or ADRs. Load **research** for facts from primary sources.
+6. Record settled choices in `docs/adr/` and align vocabulary with `GLOSSARY.md` when terms change.
+7. End with the **intensity** risk closeout when producing recommendations. Do not implement yet.

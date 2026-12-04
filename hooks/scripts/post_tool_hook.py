@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,7 @@ import check_gha  # noqa: E402
 
 TF_SUFFIXES = (".tf", ".tfvars")
 FMT_TIMEOUT_SEC = 3
+HOST = ""
 
 
 def is_tf_path(path: str | Path) -> bool:
@@ -24,7 +26,10 @@ def is_tf_path(path: str | Path) -> bool:
 
 
 def _emit(report: str, data: dict) -> None:
-    if data.get("hook_event_name") == "PostToolUse":
+    if HOST == "copilot":
+        print(json.dumps({"additionalContext": report}))
+        return
+    if HOST == "claude" or data.get("hook_event_name") == "PostToolUse":
         print(
             json.dumps(
                 {
@@ -103,6 +108,10 @@ def _self_check() -> None:
 
 
 def main() -> int:
+    global HOST
+    HOST = sys.argv[1] if sys.argv[1:2] in (["cursor"], ["copilot"], ["claude"]) else ""
+    if HOST == "claude" and os.environ.get("COPILOT_PLUGIN_ROOT", "").strip():
+        HOST = "copilot"
     if sys.argv[1:] == ["--self-check"]:
         _self_check()
         print("post_tool_hook self-check OK")

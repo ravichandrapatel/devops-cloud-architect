@@ -3,8 +3,7 @@ name: research
 description: >-
   Investigate a question against primary sources and write a Markdown note
   in the repo. Use for /research or when docs or API facts need gathering.
-  Not quality-gate troubleshooting (/sonar) and not live incidents
-  (/triage).
+  Not quality-gate troubleshooting (/sonar).
 permissions:
   - file_read
   - file_write

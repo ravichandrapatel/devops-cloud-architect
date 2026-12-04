@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package checks: manifests, skills, commands, agents, hooks, links, no cache junk.
+# Plugin checks: manifests, versions, skills, commands, agents, hooks, links, no cache junk.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -41,16 +41,45 @@ for sh in scripts/*.sh hooks/scripts/*.sh skills/*/scripts/*.sh mcp-servers/*/ru
   [[ -f "$sh" ]] || continue
   [[ -x "$sh" ]] || chmod +x "$sh"
 done
-for f in plugin.json .cursor-plugin/plugin.json .claude-plugin/plugin.json \
-         .codex-plugin/plugin.json .mcp.json mcp.json hooks/hooks.json \
-         hooks/claude-hooks.json; do
+for f in .cursor-plugin/plugin.json .claude-plugin/plugin.json \
+         .codex-plugin/plugin.json .mcp.json hooks/cursor-hooks.json \
+         hooks/hooks.json .claude-plugin/marketplace.json; do
   [[ -f "$f" ]] || { echo "FAIL: missing $f" >&2; fail=1; continue; }
   check_json "$f"
 done
 
-# Agent Plugins 1.0 root lists only extensions; skills/ and mcp.json are convention.
-path_exists plugin.json extensions com.openai hooks
-path_exists plugin.json extensions com.anthropic.claude-code hooks
+# One marketplace file serves Claude Code, VS Code / Copilot CLI, and Codex (fallback path).
+if python3 - "$ROOT" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+load = lambda rel: json.loads((root / rel).read_text(encoding="utf-8"))
+market = load(".claude-plugin/marketplace.json")
+names = {rel: load(rel)["name"] for rel in (
+    ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", ".codex-plugin/plugin.json")}
+plugin = names[".claude-plugin/plugin.json"]
+bad = []
+if not market.get("owner", {}).get("name"):
+    bad.append("marketplace owner.name is required")
+entries = market.get("plugins", [])
+if [e.get("name") for e in entries] != [plugin]:
+    bad.append(f"marketplace plugins must be exactly [{plugin}]")
+if entries and entries[0].get("source") != "./":
+    bad.append("marketplace plugin source must be ./ (plugin lives at the repo root)")
+if len(set(names.values())) != 1:
+    bad.append(f"plugin names differ: {names}")
+for b in bad:
+    print(f"FAIL: {b}", file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
+then
+  echo "OK: .claude-plugin/marketplace.json matches plugin names"
+else
+  fail=1
+fi
+
+python3 -B scripts/bump_version.py --check || fail=1
+
 path_exists .cursor-plugin/plugin.json skills
 path_exists .cursor-plugin/plugin.json commands
 path_exists .cursor-plugin/plugin.json agents
@@ -130,14 +159,6 @@ PY
   fi
 done
 
-# Generated Copilot namespace (not committed): commands + researcher + hooks
-if python3 "$ROOT/scripts/package.py" --check; then
-  echo "OK: package.py --check (copilot layout)"
-else
-  echo "FAIL: package.py --check" >&2
-  fail=1
-fi
-
 # Command frontmatter + referenced plugin paths
 for cmd in commands/*.md; do
   [[ -f "$cmd" ]] || continue
@@ -199,27 +220,90 @@ else
   fail=1
 fi
 
-if python3 - "$ROOT/mcp.json" "$ROOT/.mcp.json" <<'PY'
+for hook in intensity repo_map; do
+  if python3 -Bu "hooks/scripts/$hook.py" --self-check; then
+    echo "OK: $hook.py --self-check"
+  else
+    echo "FAIL: $hook.py --self-check" >&2
+    fail=1
+  fi
+done
+
+if python3 - "$ROOT" <<'PY'
+import json, re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+want = {
+    "hooks/cursor-hooks.json": {"sessionStart": "session-start", "beforeSubmitPrompt": "prompt"},
+    "hooks/hooks.json": {
+        "SessionStart": "session-start", "UserPromptSubmit": "prompt", "SubagentStart": "subagent",
+    },
+}
+bad = []
+for rel, events in want.items():
+    hooks = json.loads((root / rel).read_text(encoding="utf-8"))["hooks"]
+    commands = {
+        event: [
+            cmd.replace('"', "")
+            for item in items
+            for cmd in [item.get("command", "")] + [h.get("command", "") for h in item.get("hooks", [])]
+            if cmd
+        ]
+        for event, items in hooks.items()
+    }
+    host = "cursor" if "cursor" in rel else "claude"
+    for cmds in commands.values():
+        for script in re.findall(r"hooks/scripts/[\w.-]+", " ".join(cmds)):
+            if not (root / script).is_file():
+                bad.append(f"{rel}: {script} missing")
+        for cmd in cmds:
+            if cmd.split()[-1] != host:
+                bad.append(f"{rel}: '{cmd}' must end with host argument {host}")
+    for event, arg in events.items():
+        if not any(f"hooks/scripts/intensity.py {arg}" in c for c in commands.get(event, [])):
+            bad.append(f"{rel}: {event} does not run intensity.py {arg}")
+for b in bad:
+    print(f"FAIL: {b}", file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
+then
+  echo "OK: hook configs wire intensity session/prompt/subagent"
+else
+  fail=1
+fi
+
+if python3 - "$ROOT/.mcp.json" <<'PY'
 import json, sys
-ap = json.load(open(sys.argv[1], encoding="utf-8"))
-host = json.load(open(sys.argv[2], encoding="utf-8"))
-sonar = ap["mcpServers"]["sonarqube"]
-ok = (
-    sonar.get("type") == "stdio"
-    and sonar.get("command") == "./mcp-servers/sonarqube/run.sh"
-    and sonar.get("cwd") == "${PLUGIN_ROOT}"
-)
-url = "https://mcp.docs.terragrunt.com/mcp"
-tg_ap = ap["mcpServers"].get("terragrunt-docs", {})
-tg_host = host["mcpServers"].get("terragrunt-docs", {})
-ok = ok and tg_ap.get("url") == url and tg_ap.get("type") == "streamable-http"
-ok = ok and tg_host.get("url") == url and tg_host.get("type") == "http"
+servers = json.load(open(sys.argv[1], encoding="utf-8"))["mcpServers"]
+sonar = servers["sonarqube"]
+ok = sonar.get("command") == "bash" and sonar.get("args") == ["${CLAUDE_PLUGIN_ROOT}/mcp-servers/sonarqube/run.sh"]
+tg = servers.get("terragrunt-docs", {})
+ok = ok and tg.get("url") == "https://mcp.docs.terragrunt.com/mcp" and tg.get("type") == "http"
 sys.exit(0 if ok else 1)
 PY
 then
-  echo "OK: mcp.json sonarqube uses ./run.sh + cwd \${PLUGIN_ROOT}; terragrunt-docs wired"
+  echo "OK: .mcp.json sonarqube runs from \${CLAUDE_PLUGIN_ROOT}; terragrunt-docs wired"
 else
-  echo "FAIL: mcp.json sonarqube must be type stdio, command ./mcp-servers/sonarqube/run.sh, cwd \${PLUGIN_ROOT}; terragrunt-docs must be in mcp.json (streamable-http) and .mcp.json (http)" >&2
+  echo "FAIL: .mcp.json sonarqube must be bash \${CLAUDE_PLUGIN_ROOT}/mcp-servers/sonarqube/run.sh; terragrunt-docs must be type http" >&2
+  fail=1
+fi
+
+if python3 - "$ROOT" <<'PY'
+import pathlib, re, sys
+builtin = {"Read", "Grep", "Glob", "WebFetch", "WebSearch", "Bash", "Edit", "Write", "Agent"}
+bad = []
+for path in sorted(pathlib.Path(sys.argv[1], "agents").glob("*.md")):
+    head = re.match(r"\A---\n(.*?)\n---\n", path.read_text(encoding="utf-8"), re.S)
+    tools = re.findall(r'^\s+- "([^"]+)"$', head.group(1), re.M) if head else []
+    if not builtin & set(tools):
+        bad.append(path.name)
+for name in bad:
+    print(f"FAIL: agents/{name} needs a tools: list with Claude Code names (readonly is Cursor-only)", file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
+then
+  echo "OK: agents list Claude Code tool names"
+else
   fail=1
 fi
 

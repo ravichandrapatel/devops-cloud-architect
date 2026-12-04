@@ -4,8 +4,8 @@ description: >-
   Troubleshoot SonarQube / SonarCloud quality gates, scanner Compute Engine
   jobs, issues, hotspots, and measures via the read-only sonarqube MCP. Use
   for /sonar, failed quality gate, analysis not published, or scanner task
-  FAILED. Not SonarQube infra (/api/system, clustering, deploy), not
-  workflow YAML (/review-gha), and not live prod/cluster triage (/triage).
+  FAILED. Not SonarQube infra (/api/system, clustering, deploy) and not
+  workflow YAML (/review-gha).
 permissions:
   - file_read
   - mcp
@@ -28,8 +28,6 @@ Do not dispatch **researcher** for quality gates.
 | Quality gate / issues / scan job | **this skill** (`/sonar`) |
 | Workflow YAML that runs the scanner | `/review-gha` (**gha**) |
 | GitHub Actions run logs | `/gh-audit` |
-| Production/cluster is down now | `/triage` first |
-| Wire a different docs MCP | `/mcp` |
 
 ## Steps
 

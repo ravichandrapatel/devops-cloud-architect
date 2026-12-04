@@ -1,12 +1,10 @@
 ---
 name: ultra
-description: Set infra intensity to ultra (challenge scope and bloat).
+description: Set intensity to ultra for the session (also challenge scope).
 ---
 
 # Ultra intensity
 
-1. Load **gitops** (`skills/gitops/SKILL.md`) and set level **ultra** (same as `/mode ultra`).
-2. Push back on unrequested features, regions, abstractions, or wrappers before coding or IaC.
-3. Still honor non-negotiable guardrails and blast-radius mapping from this skill.
-4. End with the mandatory risk closeout after recommendations or changes.
-5. Use root lifecycle commands as usual under this intensity.
+1. Set level **ultra** (same as `/mode ultra`). If the context does not already show `INTENSITY CHANGED — level: ultra` followed by the rules, load **intensity** (`skills/intensity/SKILL.md`).
+2. Before building, push back on features, regions, abstractions, or wrappers the need does not justify.
+3. The never-cut guardrails, blast-radius scope, and risk closeout still apply.

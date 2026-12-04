@@ -1,6 +1,0 @@
-interface:
-  display_name: "TDD & Simplicity"
-  short_description: "Red-green-refactor and debugging"
-  default_prompt: "Use $tdd for vertical TDD and minimal application diffs."
-policy:
-  allow_implicit_invocation: true

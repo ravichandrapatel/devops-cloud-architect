@@ -2,7 +2,7 @@
 name: gh-audit
 description: >-
   Read-only GitHub audit-log and lean Actions run-log investigation. Not
-  workflow YAML review (/review-gha) or live prod triage (/triage).
+  workflow YAML review (/review-gha).
 ---
 
 # GitHub audit

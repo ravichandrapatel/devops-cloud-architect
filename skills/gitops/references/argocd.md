@@ -546,7 +546,7 @@ kustomize build overlays/prod | kubeconform -strict -ignore-missing-schemas
 | Drift | `argocd app diff`; fix **git**, let selfHeal or sync apply |
 | Incident rollback | Revert the git revision (or pin `targetRevision` to last good); do not `kubectl rollout undo` as the lasting fix |
 | Break-glass | Sync windows / disable auto-sync; document; restore git |
-| Outage | `/triage` first; this file after the blast radius shrinks |
+| Outage | Revert or pin `targetRevision` in git before editing this Application |
 
 Never `argocd app delete` prod with cascade unless uninstall is the task and the finalizer is understood.
 

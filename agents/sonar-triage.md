@@ -3,10 +3,14 @@ name: sonar-triage
 description: >-
   Read-only SonarQube / SonarCloud quality-gate and scanner troubleshooting.
   Use for /sonar, failed quality gate, unpublished analysis, or scanner
-  FAILED. Not live prod/cluster triage (/triage) and not docs research
-  (researcher).
+  FAILED. Not docs research (researcher).
 readonly: true
-tools: ['read', 'search', 'sonarqube/*']
+tools:
+  - "Read"
+  - "Grep"
+  - "Glob"
+  - "mcp__plugin_devops-cloud-architect_sonarqube__*"
+  - "sonarqube/*"
 ---
 
 # SonarQube triage

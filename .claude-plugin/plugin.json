@@ -11,6 +11,6 @@
   "skills": "./skills/",
   "commands": "./commands/",
   "agents": "./agents/",
-  "hooks": "./hooks/claude-hooks.json",
+  "hooks": "./hooks/hooks.json",
   "mcpServers": "./.mcp.json"
 }

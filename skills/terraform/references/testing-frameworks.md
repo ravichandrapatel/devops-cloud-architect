@@ -515,7 +515,7 @@ stage(t, "teardown", func() {
 
 ```
 Quick syntax check? → terraform validate + fmt
-Security scan? → trivy + checkov
+Security scan? → checkov -d . --framework terraform
 Terraform 1.6+, simple logic? → Native tests
 Complex integration or multi-cloud orchestration? → Terratest
 ```

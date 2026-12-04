@@ -1,22 +1,22 @@
-# Architecture Grilling, Vertical Slicing & IaC Simplicity
+# Architecture Decisions, Vertical Slicing & IaC Simplicity
 
-Use this reference with `/architect` and `/gitops` when designing cloud systems, refactoring infrastructure, or writing GitOps configurations.
+Use this reference with `/gitops` when designing cloud systems, refactoring infrastructure, or writing GitOps configurations.
 
 Load **at most one** artifact reference when the change matches it: [helm.md](helm.md) (charts/values), [kustomize.md](kustomize.md) (overlays/patches), or [argocd.md](argocd.md) (Applications/ApplicationSets). Do not open all three. HCL modules, Stacks, tests, and state surgery: **terraform**.
 
-## 1. Architecture Decision-Tree Interview (`/architect`, `/grill`)
+## 1. Architecture decision tree
 
-Before generating architecture diagrams, Terraform/Terragrunt stacks, or Kubernetes manifests on open-ended requests, use **grilling** for frontier-round format (`❓ **Q1** ... ➡️`) and cover these upstream-to-downstream branches:
+Product interviews, specs, and tickets stay on **architect** (`/architect`). When this session is already platform layout, cover these upstream-to-downstream branches:
 
 1. **Read repository conventions first:** Inspect existing `AGENTS.md`, repo steering docs, `GLOSSARY.md`, `docs/adr/`, directory layouts, and state backends—and dispatch **research** for provider/platform facts—so you never ask questions the codebase or docs already answer.
 2. **Walk upstream-to-downstream:** Resolve foundational constraints before implementation details:
    - **Workload & SLO profile:** Traffic shape, stateful vs stateless, latency/availability targets, recovery objectives (RTO/RPO).
    - **Trust & tenancy boundaries:** Single vs multi-tenant, compliance scope, secret management, network isolation.
    - **Operational ownership:** Team size, CI/CD and GitOps tooling (Argo CD vs laptop apply), on-call maturity, FinOps budget ceiling.
-3. **Challenge bloat (Ultra-mode check):** Push back if the design includes multi-region active-active, custom Kubernetes operators, service meshes, or multi-cloud abstractions without concrete SLO or regulatory requirements.
+3. **Challenge bloat (intensity ultra):** Push back if the design includes multi-region active-active, custom Kubernetes operators, service meshes, or multi-cloud abstractions without concrete SLO or regulatory requirements.
 4. **Record settled decisions:** Load **domain** to write or update a concise ADR (`docs/adr/NNNN-title.md`) when hard-to-reverse trade-offs settle.
 
-## 2. Vertical Tracer-Bullet Infrastructure Slicing (`/slice`)
+## 2. Vertical tracer-bullet infrastructure slicing
 
 Slice platform delivery vertically so each increment can be applied, verified, and observed end-to-end:
 
@@ -24,9 +24,9 @@ Slice platform delivery vertically so each increment can be applied, verified, a
 - **Slice 2+ (Iterative Capabilities):** Add stateful persistence, ingress/edge routing, autoscaling, policy enforcement, and failure alerts one vertical slice at a time.
 - **Dependency declaration:** Explicitly mark blocking edges (`Slice 2 blocked by Slice 1 state outputs`) and name the exact verification seam (`terraform plan`, `helm template` / `kustomize build`, `kyverno apply`, `curl /healthz`) for each slice.
 
-## 3. Infrastructure Simplicity Ladder (IaC & GitOps)
+## 3. The intensity ladder on infrastructure
 
-Choose the first rung that completely satisfies the requirement:
+The rungs are defined on **intensity**. On IaC and GitOps they look like this:
 
 1. **Skip it:** Do not provision speculative environments, unused feature flags, or "future-proofing" variables. Note omitted items in one line.
 2. **Reuse in-repo:** Use existing repo modules, Terragrunt units, Helm library charts, or Kustomize bases.

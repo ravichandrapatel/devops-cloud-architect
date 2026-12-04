@@ -19,70 +19,47 @@ This document provides security hardening guidance and compliance automation str
 
 ## Security Scanning Tools
 
-### Essential Security Checks
+Static scan with Checkov. Plan-JSON policy (Conftest / Terraform Policy) stays in [Compliance Testing](#compliance-testing). Do not emit workflow YAML here (**gha**).
 
-```bash
-# Static security scanning
-trivy config .
-checkov -d .
-
-# Compliance testing (policy-as-code against a terraform plan JSON)
-terraform plan -out=tfplan && terraform show -json tfplan > tfplan.json
-conftest test tfplan.json --policy policy/
-```
-
-### Trivy Integration
+### Checkov
 
 **Install:**
 
 ```bash
 # macOS
-brew install trivy
+brew install checkov
 
-# Linux
-curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
-
-# In CI
-- uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
-  with:
-    scan-type: 'config'
-    scan-ref: '.'
+# Python
+pip install checkov
 ```
 
-- ✅ Pin third-party actions to a full commit SHA with the version in a comment
-- ❌ `@master` or mutable tags: in March 2026 attackers force-pushed 76 `trivy-action` tags to credential-stealing code ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)); tags are now `v`-prefixed
-
-**Note:** Trivy now includes tfsec's rule set; tfsec itself is in maintenance mode since its absorption into Trivy (2022), but still receives maintenance releases. Both are maintained by Aqua Security.
-
-**Example Output:**
-
-```
-Result #1 HIGH Security group rule allows egress to multiple public internet addresses
-────────────────────────────────────────────────────────────────────────────────
-  security.tf:15-20
-
-   12 | resource "aws_security_group_rule" "egress" {
-   13 |   type              = "egress"
-   14 |   from_port         = 0
-   15 |   to_port           = 0
-   16 |   protocol          = "-1"
-   17 |   cidr_blocks       = ["0.0.0.0/0"]
-   18 |   security_group_id = aws_security_group.this.id
-   19 | }
-```
-
-### Checkov Integration
+**Scan the module:**
 
 ```bash
-# Run Checkov
-checkov -d . --framework terraform
-
-# Skip specific checks
-checkov -d . --skip-check CKV_AWS_23
-
-# Generate JSON report
-checkov -d . -o json > checkov-report.json
+checkov -d . --framework terraform --compact
 ```
+
+Checkov exits non-zero when a check fails. Fix the HCL, or skip one check with a reason in a comment next to the resource:
+
+```bash
+checkov -d . --framework terraform --skip-check CKV_AWS_23
+```
+
+Evidence artifact, without printing secrets from the plan:
+
+```bash
+checkov -d . --framework terraform -o json > checkov-report.json
+```
+
+A configuration scan does not see values that exist only in a plan. Export JSON and scan that file:
+
+```bash
+terraform plan -out=tfplan
+terraform show -json tfplan > tfplan.json
+checkov -f tfplan.json --framework terraform_plan --compact
+```
+
+Do not commit `tfplan` or `tfplan.json`. They can contain secrets.
 
 ---
 
@@ -708,7 +685,6 @@ Common model mistakes to correct before returning security/compliance recommenda
 
 ## Resources
 
-- [Trivy Documentation](https://aquasecurity.github.io/trivy/)
 - [Checkov Documentation](https://www.checkov.io/)
 - [Open Policy Agent](https://www.openpolicyagent.org/)
 - [Conftest](https://www.conftest.dev/)

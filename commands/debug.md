@@ -1,16 +1,13 @@
 ---
 name: debug
-description: >-
-  Reproduce and fix application/code bugs with a regression test. Not for live
-  production incident stabilization (/triage).
+description: Reproduce and fix an application bug in the working tree.
 ---
 
-# Debug (dev loop)
+# Debug
 
 Use for failing tests, local repros, and code defects in a working tree.
 
-1. Load **tdd** (`skills/tdd/SKILL.md`).
-2. Follow `skills/tdd/references/tdd.md` (disciplined debugging loop).
-3. If users are impacted in production **right now**, stop and run `/triage` first.
-4. Reproduce → minimize → hypothesize → instrument → grep callers → fix once → regression test.
-5. Close with **gitops** risk closeout when the fix ships.
+1. Reproduce, then minimize the failing case.
+2. Hypothesize, instrument, and grep callers. Fix the defect once.
+3. For `.py`, load **python** (`skills/python/SKILL.md`) and one matching reference.
+4. Close with the **intensity** risk closeout when the fix ships.

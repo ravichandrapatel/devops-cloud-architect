@@ -36,7 +36,7 @@
       "type": "stdio",
       "command": "bash",
       "args": [
-        "mcp-servers/sonarqube/run.sh"
+        "${CLAUDE_PLUGIN_ROOT}/mcp-servers/sonarqube/run.sh"
       ]
     }
   }

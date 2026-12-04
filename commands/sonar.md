@@ -2,7 +2,7 @@
 name: sonar
 description: >-
   Read-only SonarQube / SonarCloud quality-gate and scanner troubleshooting.
-  Not infra (/api/system) and not live prod triage (/triage).
+  Not infra (/api/system).
 ---
 
 # SonarQube analysis
