@@ -5,7 +5,7 @@ description: >-
   jobs, issues, hotspots, and measures via the read-only sonarqube MCP. Use
   for /sonar, failed quality gate, analysis not published, or scanner task
   FAILED. Not SonarQube infra (/api/system, clustering, deploy) and not
-  workflow YAML (/review-gha).
+  workflow YAML (/review-gh-actions).
 permissions:
   - file_read
   - mcp
@@ -26,7 +26,7 @@ Do not dispatch **researcher** for quality gates.
 | Need | Command / skill |
 |------|-----------------|
 | Quality gate / issues / scan job | **this skill** (`/sonar`) |
-| Workflow YAML that runs the scanner | `/review-gha` (**gha**) |
+| Workflow YAML that runs the scanner | `/review-gh-actions` (**gh-actions**) |
 | GitHub Actions run logs | `/gh-audit` |
 
 ## Steps

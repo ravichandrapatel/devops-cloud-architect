@@ -3,7 +3,7 @@
 **Single source of truth** for secure authoring. Agents, commands, and host rules
 must apply this file—do not copy or rewrite these requirements elsewhere.
 
-IDs below are emitted by `scripts/check_gha.py`. Also run **actionlint** on every
+IDs below are emitted by `scripts/check_gh_actions.py`. Also run **actionlint** on every
 workflow, **Bandit** on Python used by Actions, and **ShellCheck** on shell
 scripts used by Actions.
 
@@ -66,7 +66,7 @@ scripts used by Actions.
 | actionlint | Run on all workflow YAML |
 | Bandit | Run on Python scripts used by Actions |
 | ShellCheck | Run on shell scripts used by Actions |
-| Checker | After edits: `./skills/gha/scripts/validate.sh <file.yml>` |
+| Checker | After edits: `./skills/gh-actions/scripts/validate.sh <file.yml>` |
 
 ## Skips
 

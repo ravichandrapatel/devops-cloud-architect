@@ -537,7 +537,7 @@ kustomize build overlays/prod | kubeconform -strict -ignore-missing-schemas
 
 - `argocd app diff APP` (read-only) against a **non-prod** or after the PR render. Do not `app sync` prod from a laptop to “just see”.
 - CI: render + schema + policy. Argo CD applies the **already reviewed** git revision.
-- Workflow YAML for that CI lives in **gha**, not this reference.
+- Workflow YAML for that CI lives in **gh-actions**, not this reference.
 
 ## Live cluster
 

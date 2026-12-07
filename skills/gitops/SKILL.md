@@ -5,7 +5,7 @@ description: >-
   promotion, and shift-left gates. Use for /gitops. Not intensity levels or
   the simplicity ladder (/mode). Not product shaping (/architect). Not
   Terraform modules, Stacks (.tfcomponent.hcl / .tfdeploy.hcl), tests, or
-  state (/terraform). Not workflow YAML (/gha).
+  state (/terraform). Not workflow YAML (/gh-actions).
 permissions:
   - file_read
   - file_write
@@ -18,7 +18,7 @@ Platform layout and GitOps. Load **one** row from the table. Do not open a
 second reference unless the edit crosses that boundary (a chart and its
 Application, an overlay and its Application). Load **terraform** for `.tf`
 modules, Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`), tests, and state.
-Load **gha** for workflow YAML. Product shaping stays on **architect**.
+Load **gh-actions** for workflow YAML. Product shaping stays on **architect**.
 
 The blast-radius scope, simplicity ladder, never-cut guardrails, levels, and
 risk closeout live on **intensity** (`skills/intensity/SKILL.md`). The
@@ -36,7 +36,7 @@ session hook injects it; on a host without hooks, read it before editing.
 | Terragrunt HCL, flags, DAG, upgrades | MCP **terragrunt-docs** (`search_docs` / `lookup_reference` / `modernize`) |
 | Terraform Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`) | **terraform** |
 | `.tf` modules, tests, query/import, state surgery | **terraform** |
-| Workflow YAML | **gha** |
+| Workflow YAML | **gh-actions** |
 
 ## Commands (root)
 

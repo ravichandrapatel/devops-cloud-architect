@@ -3,7 +3,7 @@
 > **Part of:** [terraform](../SKILL.md)
 > **Purpose:** Detailed guides for Terraform/OpenTofu testing frameworks
 
-Owner for `terraform test`, mocks, and Terratest. Commands: [quick-reference.md](quick-reference.md). Scanners (Trivy/Checkov): [security-compliance.md](security-compliance.md). Pipeline YAML: **gha**.
+Owner for `terraform test`, mocks, and Terratest. Commands: [quick-reference.md](quick-reference.md). Scanners (Trivy/Checkov): [security-compliance.md](security-compliance.md). Pipeline YAML: **gh-actions**.
 
 ---
 
@@ -61,7 +61,7 @@ terraform plan -out=tfplan
 terraform show -json tfplan | jq '.'
 ```
 
-Workflow YAML for that gate is **gha**, not this file.
+Workflow YAML for that gate is **gh-actions**, not this file.
 
 ### Limitations
 
@@ -85,7 +85,7 @@ Workflow YAML for that gate is **gha**, not this file.
 
 > **Test discovery:** `terraform test` / `tofu test` load `*.tftest.hcl` from the module root plus one test directory (default `tests/`, not recursive). For `tests/unit/`, run `terraform test -test-directory=tests/unit`.
 
-Name files `*_unit_test.tftest.hcl` (`command = plan`) and `*_integration_test.tftest.hcl` (`command = apply`) so CI can split them. **gha** owns the workflow YAML.
+Name files `*_unit_test.tftest.hcl` (`command = plan`) and `*_integration_test.tftest.hcl` (`command = apply`) so CI can split them. **gh-actions** owns the workflow YAML.
 
 ```hcl
 # tests/defaults_unit_test.tftest.hcl

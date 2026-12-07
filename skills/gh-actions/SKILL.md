@@ -1,11 +1,11 @@
 ---
-name: gha
+name: gh-actions
 description: >-
   Write and review GitHub Actions workflows and composite actions (least
-  privilege, SHA pins, actionlint). Use for /author-gha and /review-gha, or
-  when editing .github/workflows or action.yml. Not Actions run logs or org
-  audit logs (/gh-audit). Not Terraform (/terraform) or Helm/GitOps
-  (/gitops).
+  privilege, SHA pins, actionlint). Use for /author-gh-actions and
+  /review-gh-actions, or when editing .github/workflows or action.yml. Not
+  Actions run logs or org audit logs (/gh-audit). Not Terraform (/terraform)
+  or Helm/GitOps (/gitops).
 permissions:
   - file_read
   - file_write
@@ -167,8 +167,8 @@ Pin third-party `uses:` to a 40-char SHA; prefer digest-pinned `docker://` for a
 
 ```bash
 # from plugin root — structure check (no args) or lint YAML (with paths)
-./skills/gha/scripts/validate.sh
-./skills/gha/scripts/validate.sh path/to/workflow.yml path/to/action.yml
+./skills/gh-actions/scripts/validate.sh
+./skills/gh-actions/scripts/validate.sh path/to/workflow.yml path/to/action.yml
 
 actionlint path/to/workflow.yml
 bandit -r path/to/script.py

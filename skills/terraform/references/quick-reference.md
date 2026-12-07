@@ -56,6 +56,6 @@ terraform plan -refresh-only
 terraform apply -refresh-only
 ```
 
-Scanner: `checkov -d . --framework terraform` — rules in [security-compliance.md](security-compliance.md). Pipeline YAML: **gha**.
+Scanner: `checkov -d . --framework terraform` — rules in [security-compliance.md](security-compliance.md). Pipeline YAML: **gh-actions**.
 
 **Back to:** [Main Skill File](../SKILL.md)

@@ -19,7 +19,7 @@ This document provides security hardening guidance and compliance automation str
 
 ## Security Scanning Tools
 
-Static scan with Checkov. Plan-JSON policy (Conftest / Terraform Policy) stays in [Compliance Testing](#compliance-testing). Do not emit workflow YAML here (**gha**).
+Static scan with Checkov. Plan-JSON policy (Conftest / Terraform Policy) stays in [Compliance Testing](#compliance-testing). Do not emit workflow YAML here (**gh-actions**).
 
 ### Checkov
 
@@ -353,7 +353,7 @@ Priority when emitting secret material (Terraform **1.11+** for write-only / eph
 
 Do not pair `password_wo` with `data.aws_secretsmanager_secret_version.secret_string` — that data source still persists the secret on refresh. Use an `ephemeral` read or inject from CI.
 
-Terraform Policy (`.policy.hcl`, Sentinel conversion, `tfpolicy`) is HashiCorp product policy, not Checkov. Point the user at [Terraform Policy](https://developer.hashicorp.com/terraform/language/policy) / `hashicorp/agent-skills` `terraform-policy`. Do not emit GitHub Actions for policy in this skill (**gha**).
+Terraform Policy (`.policy.hcl`, Sentinel conversion, `tfpolicy`) is HashiCorp product policy, not Checkov. Point the user at [Terraform Policy](https://developer.hashicorp.com/terraform/language/policy) / `hashicorp/agent-skills` `terraform-policy`. Do not emit GitHub Actions for policy in this skill (**gh-actions**).
 
 ### AWS Secrets Manager Pattern
 

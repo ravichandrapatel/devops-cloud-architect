@@ -2,7 +2,7 @@
 name: gh-audit
 description: >-
   Read-only GitHub audit-log and lean Actions run-log investigation. Not
-  workflow YAML review (/review-gha).
+  workflow YAML review (/review-gh-actions).
 ---
 
 # GitHub audit

@@ -45,4 +45,4 @@ Before declaring IaC complete, verify at real boundaries:
 3. **Behavioral / Integration Contract:** Run `terraform test` (`tftest.hcl`), Terratest, Helm unittest, or ephemeral preview environment smoke checks against real endpoints.
 4. **Plan / Diff Inspection:** Terraform: no unexpected `-/+`. Helm/Kustomize: diff **rendered** YAML. Argo CD: `argocd app diff` is read-only — do not sync prod to inspect.
 
-Pipeline YAML for those gates stays in **gha**.
+Pipeline YAML for those gates stays in **gh-actions**.

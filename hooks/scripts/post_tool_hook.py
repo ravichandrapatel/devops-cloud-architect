@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / "skills" / "gha" / "scripts"))
+sys.path.insert(0, str(ROOT / "skills" / "gh-actions" / "scripts"))
 
-import check_gha  # noqa: E402
+import check_gh_actions  # noqa: E402
 
 TF_SUFFIXES = (".tf", ".tfvars")
 FMT_TIMEOUT_SEC = 3
@@ -45,14 +45,14 @@ def _emit(report: str, data: dict) -> None:
 
 
 def _gha_report(path: str) -> str | None:
-    if check_gha.yaml is None:
+    if check_gh_actions.yaml is None:
         return None
-    if not check_gha.is_gha_path(path) or not Path(path).is_file():
+    if not check_gh_actions.is_gha_path(path) or not Path(path).is_file():
         return None
-    findings = check_gha.check_file(path)
+    findings = check_gh_actions.check_file(path)
     if not findings:
         return None
-    return check_gha.format_report(findings)
+    return check_gh_actions.format_report(findings)
 
 
 def _tf_fmt_report(path: str) -> str | None:
@@ -81,7 +81,7 @@ def _tf_fmt_report(path: str) -> str | None:
 
 
 def run_hook(data: dict) -> int:
-    path = check_gha._path_from_hook_payload(data)
+    path = check_gh_actions._path_from_hook_payload(data)
     parts: list[str] = []
     if path:
         gha = _gha_report(path)
@@ -102,7 +102,7 @@ def _self_check() -> None:
     assert is_tf_path(r"mod\main.tfvars")
     assert not is_tf_path("main.tf.json")
     assert not is_tf_path(".github/workflows/ci.yml")
-    assert check_gha.is_gha_path(".github/workflows/ci.yml")
+    assert check_gh_actions.is_gha_path(".github/workflows/ci.yml")
     empty = json.dumps({"tool_input": {"path": "/no/such/file.tf"}})
     assert json.loads(empty)
 

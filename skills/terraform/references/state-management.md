@@ -614,7 +614,7 @@ terraform apply -lock-timeout="$LOCK_TIMEOUT" tfplan
 
 ### Concurrent applies
 
-Do not run two applies against the same state. Serialize with backend locking (`-lock-timeout`) and a single apply per workspace. Pipeline YAML and concurrency groups belong in **gha** (`/author-gha`, `/review-gha`) — this skill does not ship CI/CD workflow templates.
+Do not run two applies against the same state. Serialize with backend locking (`-lock-timeout`) and a single apply per workspace. Pipeline YAML and concurrency groups belong in **gh-actions** (`/author-gh-actions`, `/review-gh-actions`) — this skill does not ship CI/CD workflow templates.
 
 ---
 
@@ -1556,7 +1556,7 @@ terraform force-unlock LOCK_ID
 # Confirm when prompted
 ```
 
-**Prevent future issues:** serialize applies (one job per state key). Do not auto `force-unlock`. Pipeline concurrency YAML is **gha**, not this skill.
+**Prevent future issues:** serialize applies (one job per state key). Do not auto `force-unlock`. Pipeline concurrency YAML is **gh-actions**, not this skill.
 
 #### Issue: Cannot acquire lock (parallel jobs)
 
@@ -1564,7 +1564,7 @@ terraform force-unlock LOCK_ID
 
 **Solution 1:** one apply at a time; use `-lock-timeout` and wait.
 
-**Solution 2:** separate state per environment or PR (backend `key` is set at `terraform init -backend-config=...`, not interpolated in HCL). Workflow examples: `/author-gha`.
+**Solution 2:** separate state per environment or PR (backend `key` is set at `terraform init -backend-config=...`, not interpolated in HCL). Workflow examples: `/author-gh-actions`.
 
 ### State Refresh and Reconciliation
 

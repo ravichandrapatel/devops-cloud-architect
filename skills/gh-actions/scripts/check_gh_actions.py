@@ -2,10 +2,10 @@
 """GitHub Actions secure-authoring checker (skill-local engine).
 
 Preferred entrypoint:
-  skills/gha/scripts/validate.sh path/to/workflow.yml [...]
+  skills/gh-actions/scripts/validate.sh path/to/workflow.yml [...]
 
 Direct CLI:
-  python3 check_gha.py path/to/workflow.yml [more.yml ...]
+  python3 check_gh_actions.py path/to/workflow.yml [more.yml ...]
 
 Hook mode (stdin JSON): prints findings as additional_context when YAML fails.
 """
@@ -1475,7 +1475,7 @@ def main(argv: list[str] | None = None) -> int:
     raw = sys.stdin.read()
     if not raw.strip():
         print(
-            "usage: check_gha.py <file.yml> [...]  OR pipe Cursor/Copilot hook JSON on stdin",
+            "usage: check_gh_actions.py <file.yml> [...]  OR pipe Cursor/Copilot hook JSON on stdin",
             file=sys.stderr,
         )
         return 2

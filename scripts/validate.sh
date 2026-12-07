@@ -206,10 +206,10 @@ PY
 done
 
 # GHA checker self-check and repo workflow linting
-if python3 -Bu skills/gha/scripts/check_gha.py --self-check; then
-  echo "OK: check_gha.py --self-check"
+if python3 -Bu skills/gh-actions/scripts/check_gh_actions.py --self-check; then
+  echo "OK: check_gh_actions.py --self-check"
 else
-  echo "FAIL: check_gha.py --self-check" >&2
+  echo "FAIL: check_gh_actions.py --self-check" >&2
   fail=1
 fi
 
@@ -309,7 +309,7 @@ fi
 
 for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
   [[ -f "$wf" ]] || continue
-  if ./skills/gha/scripts/validate.sh "$wf"; then
+  if ./skills/gh-actions/scripts/validate.sh "$wf"; then
     echo "OK: $wf"
   else
     echo "FAIL: $wf" >&2

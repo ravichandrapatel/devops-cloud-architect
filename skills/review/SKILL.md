@@ -3,7 +3,7 @@ name: review
 description: >-
   Diff review, repo audit, shortcut-debt ledger, command router, and session
   retro. Use for /review, /audit, /help, /debt, /mode-help, and /retro.
-  Not workflow YAML (/gha) and not GitHub audit logs (/gh-audit).
+  Not workflow YAML (/gh-actions) and not GitHub audit logs (/gh-audit).
 permissions:
   - file_read
   - file_write
@@ -15,7 +15,7 @@ Quality and learning loops. Load **one** section of
 [references/review.md](references/review.md) for the command in use. Do not
 read the other sections.
 
-Workflow YAML stays on **gha**. Load **python** only when the diff is `.py`.
+Workflow YAML stays on **gh-actions**. Load **python** only when the diff is `.py`.
 
 No token budget: less code → fewer tokens as a side effect.
 

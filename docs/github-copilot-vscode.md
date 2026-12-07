@@ -73,7 +73,7 @@ VS Code discovers `~/.copilot/installed-plugins/`.
 | `hooks/hooks.json` | `SessionStart` injects the intensity ruleset and repo map, `SubagentStart` passes the ruleset to custom agents, `UserPromptSubmit` injects the new level after `/mode` (Copilot CLI 1.0.65+), `PostToolUse` runs GHA checks + `terraform fmt -check`. The scripts see `COPILOT_PLUGIN_ROOT` and answer with Copilot's top-level `additionalContext`. |
 | `.mcp.json` | MCP: `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `terragrunt-docs`, GET-only `sonarqube` (started from `${CLAUDE_PLUGIN_ROOT}`). |
 
-Confirm: Customizations → **Plugins** → `devops-cloud-architect` enabled → open a skill. Start a **new** Copilot chat and type `/` — you should see skill names such as `/gitops`, `/domain`, `/gha`.
+Confirm: Customizations → **Plugins** → `devops-cloud-architect` enabled → open a skill. Start a **new** Copilot chat and type `/` — you should see skill names such as `/gitops`, `/domain`, `/gh-actions`.
 
 `gcp-docs` sends `X-Goog-Api-Key` from `${env:GOOGLE_API_KEY}`. Copilot does not expand that placeholder on remote MCP headers. Set the key in the Copilot/MCP host environment, or paste a real header in your **user** MCP config — do not commit keys.
 
@@ -88,16 +88,16 @@ Skills load as `/<skill-name>`. Copilot also loads `commands/` as skills, so Cur
 | Smallest complete change, levels | `/intensity` | `/mode`, `/lite`, `/full`, `/ultra`, `/implement` |
 | IaC / Helm / Kustomize / Argo CD | `/gitops` | `/gitops` |
 | Diff review / debt / retro | `/review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
-| Workflow YAML | `/gha` | `/author-gha`, `/review-gha` |
+| Workflow YAML | `/gh-actions` | `/author-gh-actions`, `/review-gh-actions` |
 | GitHub audit logs | `/gh-audit` | `/gh-audit` |
 | Primary-source research | `/research` | `/research` |
 | Quality gate / scanner jobs | `/sonar` | `/sonar` |
-| Terraform / OpenTofu HCL | `/terraform` | `/terraform` (CI YAML is `/author-gha`) |
+| Terraform / OpenTofu HCL | `/terraform` | `/terraform` (CI YAML is `/author-gh-actions`) |
 | Python coding standards | `/python` | `/python` |
 
-Natural language also works if the skill `description` matches, for example: “Review this workflow YAML with the gha skill.”
+Natural language also works if the skill `description` matches, for example: “Review this workflow YAML with the gh-actions skill.”
 
-Boundaries still apply: `/gh-audit` vs `/author-gha`.
+Boundaries still apply: `/gh-audit` vs `/author-gh-actions`.
 
 ## 5. Copilot commands and researcher (this plugin)
 
@@ -116,7 +116,7 @@ You can also copy `mcpServers` from `.mcp.json` into user/workspace MCP settings
 ## 7. Verify
 
 1. Plugins page: `devops-cloud-architect` listed and enabled for Copilot + this workspace.
-2. **Chat: Configure Skills** lists `architect`, `domain`, `gha`, `gitops`, `intensity`, `python`, `sonar`, `terraform`, … (11 skills).
+2. **Chat: Configure Skills** lists `architect`, `domain`, `gh-actions`, `gitops`, `intensity`, `python`, `sonar`, `terraform`, … (11 skills).
 3. New Copilot chat: `/architect`, `/gitops`, and `/domain` appear under `/`. **researcher** and **sonar-triage** are in the agent picker.
 4. MCP list shows `terraform`, `aws-knowledge`, `azure-docs`, `gcp-docs`, `flux-schema-catalog`, `terragrunt-docs`, `sonarqube` (not Kubernetes GitMCP / Red Hat unless added). `gcp-docs` only if the API key is a real header/env Copilot will send.
 5. Edit a workflow YAML (or a `.tf` file) and confirm the post-tool hook can run (`python3 hooks/scripts/post_tool_hook.py`).

@@ -324,9 +324,9 @@ Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`
 
 | Pair | Use |
 |------|-----|
-| `/gh-audit` vs `/review-gha` | `/gh-audit` = audit log + run logs; `/review-gha` = workflow YAML rules |
+| `/gh-audit` vs `/review-gh-actions` | `/gh-audit` = audit log + run logs; `/review-gh-actions` = workflow YAML rules |
 | `/terraform` vs `/gitops` | `/terraform` = HCL, query/import, Stacks; `/gitops` = Terragrunt, Helm, Kustomize, Argo CD |
-| `/terraform` vs `/author-gha` | `/terraform` has no CI templates; pipeline YAML is **gha** |
+| `/terraform` vs `/author-gh-actions` | `/terraform` has no CI templates; pipeline YAML is **gh-actions** |
 | `/debt` | Harvests `shortcut:` markers via **review** |
 
 ## Extend
@@ -347,7 +347,7 @@ Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`
 | `architect` | `/architect` |
 | `gitops` | `/gitops` |
 | `review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
-| `gha` | `/author-gha`, `/review-gha` |
+| `gh-actions` | `/author-gh-actions`, `/review-gh-actions` |
 | `gh-audit` | `/gh-audit` |
 | `research` | `/research` |
 | `domain` | `/domain` |

@@ -9,7 +9,7 @@ description: >-
 
 1. Load **gitops** (`skills/gitops/SKILL.md`). Blast-radius scope, ladder, guardrails, and closeout come from **intensity** (`skills/intensity/SKILL.md`).
 2. Load **one** reference. `skills/gitops/references/gitops.md` for layout and promotion. Load `helm.md`, `kustomize.md`, or `argocd.md` only when the artifact is a chart, overlay, or Application — one of those, not all three. For Kubernetes/Flux/Argo CRD fields, use MCP **flux-schema-catalog** (`get_schema`). For Terragrunt, use MCP **terragrunt-docs**.
-3. Terraform/OpenTofu modules, Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`), tests, and state stay on **terraform**. Workflow YAML stays on `/author-gha`.
+3. Terraform/OpenTofu modules, Stacks (`.tfcomponent.hcl` / `.tfdeploy.hcl`), tests, and state stay on **terraform**. Workflow YAML stays on `/author-gh-actions`.
 4. Fail-closed: validate, lint, policy, and plan review before merge.
 5. Fix root cause once in shared modules; grep all callers and environments.
 6. End with the **intensity** risk closeout.

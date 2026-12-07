@@ -47,10 +47,10 @@ agents skip session start and rely on the skill description.
 
 | Pair | Boundary |
 |------|----------|
-| `/gh-audit` vs `/review-gha` | Audit/run logs vs workflow YAML lint |
+| `/gh-audit` vs `/review-gh-actions` | Audit/run logs vs workflow YAML lint |
 | `/terraform` vs `/gitops` | HCL / query / Stacks vs Terragrunt / Helm / Argo CD layout |
 | `/mode` vs `/gitops` | Ladder and levels for every change vs platform layout references |
-| `/terraform` vs `/author-gha` | No CI templates in terraform; pipeline YAML is gha |
+| `/terraform` vs `/author-gh-actions` | No CI templates in terraform; pipeline YAML is gh-actions |
 
 ## Default level
 

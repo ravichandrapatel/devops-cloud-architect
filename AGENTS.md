@@ -30,7 +30,7 @@ Do not commit `dist/`, `.venv/`, `.env`, or tokens.
 
 - SonarQube MCP is GET-only (`mcp-servers/sonarqube`). Do not add write APIs or `/api/system`.
 - Copilot **researcher** is docs-only; quality gates use **sonar-triage** (`sonarqube/*`).
-- Terraform skill omits upstream CI/CD templates; pipeline YAML stays in **gha**.
+- Terraform skill omits upstream CI/CD templates; pipeline YAML stays in **gh-actions**.
 - Hooks are `python3` scripts in `hooks/scripts/` (`post_tool_hook.py` for GHA YAML + `terraform fmt -check`; `intensity.py` + `repo_map.py` for the always-on ruleset). Do not switch them to bash-only commands. Hooks must exit 0 and never wait on stdin past one second.
 - `hooks/cursor-hooks.json` is Cursor format. `hooks/hooks.json` is Claude format and serves Claude Code, Copilot, and Codex. Every hook command ends with its host (`cursor` / `claude`), which picks the documented output shape. The one runtime check: `claude` becomes `copilot` when `COPILOT_PLUGIN_ROOT` is set, because Copilot reads only top-level `additionalContext`. Do not add other environment sniffing.
 - Agents need a `tools:` list of Claude Code names (`Read`, `Grep`, `Glob`, …) plus `mcp__plugin_devops-cloud-architect_<server>__*` and `<server>/*` for MCP. Claude Code and Copilot ignore `readonly`; Claude Code refuses to start an agent whose `tools:` entries all fail to resolve.

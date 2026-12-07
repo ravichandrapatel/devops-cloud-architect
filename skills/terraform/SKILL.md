@@ -5,7 +5,7 @@ description: >-
   terraform test, moved/import/removed, terraform query (1.14+), Terraform
   Stacks (.tfcomponent.hcl), state lock/recovery, and provider upgrades. Use
   for /terraform. Not Terragrunt, Helm, Kustomize, or Argo CD (/gitops). Not
-  CI workflow YAML (/author-gha).
+  CI workflow YAML (/author-gh-actions).
 permissions:
   - file_read
   - file_write
@@ -14,7 +14,7 @@ permissions:
 
 # Terraform & OpenTofu
 
-Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.com/terraform/language/style). Load **one** diagnose row. Do not open a second reference unless the change crosses that failure. Pipelines stay in **gha**. Registry docs: MCP **`terraform`**. Terragrunt layout: **gitops** + MCP **`terragrunt-docs`**.
+Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.com/terraform/language/style). Load **one** diagnose row. Do not open a second reference unless the change crosses that failure. Pipelines stay in **gh-actions**. Registry docs: MCP **`terraform`**. Terragrunt layout: **gitops** + MCP **`terragrunt-docs`**.
 
 ## Boundaries
 
@@ -22,7 +22,7 @@ Diagnose-first HCL aligned with [HashiCorp style](https://developer.hashicorp.co
 |------|--------|
 | `.tf` modules, tests, query/import, Stacks | **this skill** (`/terraform`) |
 | Terragrunt live/catalog, blast-radius, cells | **gitops** + MCP **terragrunt-docs** |
-| Workflow YAML | **gha** |
+| Workflow YAML | **gh-actions** |
 | Quality gate of scanned code | `/sonar` |
 
 ## Response contract
@@ -57,7 +57,7 @@ Each topic has **one** owner. Other files point; they do not restate.
 | `.tfcomponent.hcl` / `.tfdeploy.hcl` Stacks | [stacks.md](references/stacks.md) |
 | Rename via LSP vs `moved` | [code-intelligence-lsp.md](references/code-intelligence-lsp.md) |
 | Cheat sheet | [quick-reference.md](references/quick-reference.md) |
-| Pipeline YAML / plan artifact in CI | **gha** |
+| Pipeline YAML / plan artifact in CI | **gh-actions** |
 
 ## Closeout
 

@@ -5,7 +5,7 @@
 
 Canonical docs: [list / query](https://developer.hashicorp.com/terraform/language/block/tfquery/list), [bulk import](https://developer.hashicorp.com/terraform/language/import/bulk), [import blocks](https://developer.hashicorp.com/terraform/language/import). Command list: [quick-reference.md](quick-reference.md).
 
-Pipeline YAML for import jobs stays in **gha**.
+Pipeline YAML for import jobs stays in **gh-actions**.
 
 ## Decision
 
