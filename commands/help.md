@@ -15,7 +15,7 @@ Display this card. One-shot: do **not** change mode, write files, or persist.
 |-----------|------|
 | No crisp plan yet | `/architect` |
 | Ship the smallest diff | `/implement` (app) or `/gitops` (layout / Helm / Kustomize / Argo CD) or `/terraform` (HCL) |
-| Local failing test / app repro | `/debug` |
+| Local failing test / app repro | `/app-debug` |
 | Intensity for this session | `/mode` `/lite` `/full` `/ultra` — card: `/mode-help` |
 
 ## Easy-to-confuse pairs

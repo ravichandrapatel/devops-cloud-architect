@@ -273,8 +273,8 @@ Point your agent host at this package so it picks up `.mcp.json` (every host). G
 - SonarQube Web API (this plugin: `mcp-servers/sonarqube`, GET allowlist) · [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/) (`mcp==2.3.0`)
 - Architect, domain, and research commands: adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT)
 - Intensity skill (ladder, blast-radius, `shortcut:` / closeout) and its session / prompt / subagent hooks and repo map: adapted from [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT)
-- Terraform / OpenTofu skill (`skills/terraform/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0); HashiCorp style, query/import, test, and Stacks practices aligned with [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills) (MPL-2.0, not vendored) and [Terraform style](https://developer.hashicorp.com/terraform/language/style)
-- Python coding standards (`skills/python/`, coding-standards only — not tooling/testing/data-science/web-application): adapted from [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices) (MIT)
+- Terraform / OpenTofu skill (`skills/terraform-hcl/`, no CI/CD templates): adapted from [antonbabenko/terraform-skill](https://github.com/antonbabenko/terraform-skill) (Apache-2.0); HashiCorp style, query/import, test, and Stacks practices aligned with [hashicorp/agent-skills](https://github.com/hashicorp/agent-skills) (MPL-2.0, not vendored) and [Terraform style](https://developer.hashicorp.com/terraform/language/style)
+- Python coding standards (`skills/python-standards/`, coding-standards only — not tooling/testing/data-science/web-application): adapted from [ludo-technologies/python-best-practices](https://github.com/ludo-technologies/python-best-practices) (MIT)
 
 ## Intensity (always on)
 
@@ -317,7 +317,7 @@ Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`
 |-----------|------|
 | No crisp plan yet | `/architect` |
 | Ship it | `/implement` (app) · `/python` (`.py` standards) · `/gitops` (layout / Helm / Kustomize / Argo CD) · `/terraform` (HCL) |
-| Local app bug | `/debug` |
+| Local app bug | `/app-debug` |
 | Lost in the slash list | `/help` |
 
 ## Command boundaries (easy to confuse)
@@ -327,7 +327,7 @@ Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`
 | `/gh-audit` vs `/review-gh-actions` | `/gh-audit` = audit log + run logs; `/review-gh-actions` = workflow YAML rules |
 | `/terraform` vs `/gitops` | `/terraform` = HCL, query/import, Stacks; `/gitops` = Terragrunt, Helm, Kustomize, Argo CD |
 | `/terraform` vs `/author-gh-actions` | `/terraform` has no CI templates; pipeline YAML is **gh-actions** |
-| `/debt` | Harvests `shortcut:` markers via **review** |
+| `/debt` | Harvests `shortcut:` markers via **diff-review** |
 
 ## Extend
 
@@ -344,13 +344,13 @@ Release hygiene: `.gitignore` drops `__pycache__/`, `*.pyc`, `.env`, `.DS_Store`
 | Skill | Commands |
 |-------|----------|
 | `intensity` | `/mode`, `/lite`, `/full`, `/ultra`, `/implement` (always on through hooks) |
-| `architect` | `/architect` |
-| `gitops` | `/gitops` |
-| `review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
+| `decision-architect` | `/architect` |
+| `gitops-platform` | `/gitops` |
+| `diff-review` | `/help`, `/review`, `/audit`, `/debt`, `/mode-help`, `/retro` |
 | `gh-actions` | `/author-gh-actions`, `/review-gh-actions` |
-| `gh-audit` | `/gh-audit` |
-| `research` | `/research` |
-| `domain` | `/domain` |
-| `sonar` | `/sonar` |
-| `terraform` | `/terraform` |
-| `python` | `/python` |
+| `github-audit` | `/gh-audit` |
+| `primary-research` | `/research` |
+| `domain-model` | `/domain` |
+| `sonar-analysis` | `/sonar` |
+| `terraform-hcl` | `/terraform` |
+| `python-standards` | `/python` |

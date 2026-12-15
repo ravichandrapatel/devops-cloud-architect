@@ -17,7 +17,7 @@ tools:
 
 GET-only analysis via MCP server **sonarqube**. Do not print `SONAR_TOKEN`. Do not read `.env`.
 
-1. Load **sonar** (`skills/sonar/SKILL.md`) and `skills/sonar/references/sonar.md`.
+1. Load **sonar-analysis** (`skills/sonar-analysis/SKILL.md`) and `skills/sonar-analysis/references/sonar.md`.
 2. Order: `find_project` → `scanner_jobs` → `quality_gate_status` → leak-period issues / hotspots / measures.
 3. Name branch vs PR mismatch. A gate on `main` is not the PR gate.
 4. Durable notes go in the **consumer** repo. Do not edit this plugin.

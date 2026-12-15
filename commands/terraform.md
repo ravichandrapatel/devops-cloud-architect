@@ -7,9 +7,9 @@ description: >-
 
 # Terraform
 
-1. Load **terraform** (`skills/terraform/SKILL.md`).
-2. Follow the diagnose table; load only the matching `skills/terraform/references/` file.
+1. Load **terraform-hcl** (`skills/terraform-hcl/SKILL.md`).
+2. Follow the diagnose table; load only the matching `skills/terraform-hcl/references/` file.
 3. Use MCP **terraform** for registry docs. Terragrunt docs: MCP **terragrunt-docs** via `/gitops`. Do not emit GitHub Actions / GitLab workflow YAML — that is `/author-gh-actions`.
-4. The ladder and levels stay on **intensity**; platform layout stays on **gitops**. HashiCorp Stacks (`.tfcomponent.hcl`) stay on this skill.
+4. The ladder and levels stay on **intensity**; platform layout stays on **gitops-platform**. HashiCorp Stacks (`.tfcomponent.hcl`) stay on this skill.
 5. Never destroy without `plan -destroy` and explicit confirmation.
 6. End with mandatory closeout (unapplied plan / state risk).

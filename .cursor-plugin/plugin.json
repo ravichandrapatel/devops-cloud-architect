@@ -2,7 +2,7 @@
   "name": "devops-cloud-architect",
   "displayName": "DevOps Cloud Architect",
   "description": "Adds domain skills, commands, and MCP integrations for DevOps and cloud architecture.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "ravichandrapatel",
     "url": "https://github.com/ravichandrapatel"

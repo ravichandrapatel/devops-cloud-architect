@@ -7,8 +7,8 @@ description: >-
 
 # Review
 
-1. Load **review** (`skills/review/SKILL.md`).
-2. Follow `skills/review/references/review.md` § Diff review.
+1. Load **diff-review** (`skills/diff-review/SKILL.md`).
+2. Follow `skills/diff-review/references/review.md` § Diff review.
 3. Scope: argument or uncommitted → else last commit.
 4. Read callers/callees, not only the diff. Cap 10 findings.
 5. Output Must fix / Should fix / Nice to have with 4-part findings, then

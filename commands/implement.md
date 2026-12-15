@@ -8,6 +8,6 @@ description: >-
 # Implement
 
 1. Load **intensity** (`skills/intensity/SKILL.md`) and scope the blast radius before substantive edits.
-2. For `.py`, load **python** (`skills/python/SKILL.md`) and one matching reference.
-3. When touching IaC or GitOps, load **gitops** (`skills/gitops/SKILL.md`) and follow `skills/gitops/references/gitops.md`.
+2. For `.py`, load **python-standards** (`skills/python-standards/SKILL.md`) and one matching reference.
+3. When touching IaC or GitOps, load **gitops-platform** (`skills/gitops-platform/SKILL.md`) and follow `skills/gitops-platform/references/gitops.md`.
 4. End with the **intensity** risk closeout.
